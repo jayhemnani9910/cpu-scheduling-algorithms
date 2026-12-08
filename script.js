@@ -392,7 +392,7 @@ function showGanttChart(output) {
 }
 
 function showTimelineChart(input, output) {
-    let card = section("Timeline", "When each process held the CPU.");
+    let card = section("Timeline", "When each process held the CPU, and when it was in IO.");
     let entries = withTimes(output.schedule);
     let rows = input.processId.map((i) => ({
         label: "P" + (i + 1),
@@ -403,7 +403,18 @@ function showTimelineChart(input, output) {
                 end,
                 text: "P" + (i + 1),
                 color: processColor(i + 1),
-            })),
+            }))
+            .concat(
+                output.ioTimes
+                    .filter(([id]) => id === i + 1)
+                    .map(([, start, end]) => ({
+                        start,
+                        end,
+                        text: "IO",
+                        color: "var(--io)",
+                        light: true,
+                    }))
+            ),
     }));
     let end = entries.length ? entries[entries.length - 1].end : 0;
     drawTimeline(card, rows, end);

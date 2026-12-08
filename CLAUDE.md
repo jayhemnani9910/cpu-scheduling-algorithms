@@ -6,7 +6,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 ## Commands (verified)
 
 - `npm install`
-- `npm test` (37 tests, node, no framework)
+- `npm test` (38 tests, node, no framework)
 - `npm run lint` (eslint), `npm run format:check` (prettier), `npx --yes htmlhint index.html`
 - Run: `python3 -m http.server 8000`, open http://localhost:8000
 - Browser smoke: `node ~/.claude/skills/audit/browse.js .` (follows `browse.json`, exit 0 = no console errors; writes `.audit/`, delete it after)

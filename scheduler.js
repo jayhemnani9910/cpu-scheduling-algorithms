@@ -40,6 +40,7 @@ class Output {
         this.schedule = [];
         this.timeLog = [];
         this.contextSwitches = 0;
+        this.ioTimes = []; //[id, start, end], id 1-based like the schedule
         this.averageTimes = []; //ct,tat,wt,rt
     }
 }
@@ -189,6 +190,7 @@ function CPUScheduler(input, utility, output, priorityPreference = 1, recordLog 
         } else {
             utility.returnTime[id] =
                 log.time + input.processTime[id][utility.currentProcessIndex[id]];
+            output.ioTimes.push([id + 1, log.time, utility.returnTime[id]]);
             utility.currentProcessIndex[id]++;
             moveElement(id, log.running, log.block);
             log.move.push(4);

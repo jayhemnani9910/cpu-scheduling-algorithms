@@ -473,6 +473,25 @@ runTest(
     { ct: [3, 5], rt: [0, 0] }
 );
 
+// ---- IO intervals ----
+console.log("\n── IO intervals ──");
+
+runTest(
+    "IO is recorded with its start and end",
+    [
+        { at: 0, processTime: [2, 3, 2] },
+        { at: 0, bt: 4 },
+    ],
+    "fcfs",
+    {
+        ct: [8, 6],
+        check: (output) =>
+            JSON.stringify(output.ioTimes) === "[[1,2,5]]"
+                ? null
+                : `ioTimes ${JSON.stringify(output.ioTimes)}, expected [[1,2,5]]`,
+    }
+);
+
 // ---- Time log ----
 console.log("\n── Time log ──");
 

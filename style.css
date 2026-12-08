@@ -11,6 +11,7 @@
     --moved: #f6b93b;
     --idle: #c9ced6;
     --switch: #8a94a3;
+    --io: repeating-linear-gradient(45deg, #e3e7ee 0 6px, #cfd5de 6px 12px);
     --radius: 10px;
     --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
     color-scheme: light;
@@ -30,6 +31,7 @@
         --moved: #d9a334;
         --idle: #3a4150;
         --switch: #6b7484;
+        --io: repeating-linear-gradient(45deg, #2a303c 0 6px, #343b49 6px 12px);
         --shadow: none;
         color-scheme: dark;
     }

@@ -25,7 +25,7 @@ You get:
 
 - Averages for turnaround, waiting, response and completion time, plus CPU utilization and throughput.
 - A Gantt chart, with context switches (CS) and idle time marked.
-- A timeline of when each process held the CPU.
+- A timeline of when each process held the CPU and when it was in IO.
 - A table of per-process times.
 - A time log you can play or step through. It shows each process moving between Not arrived, Ready, Running, Blocked (IO) and Done.
 - Round Robin averages for every time quantum up to the longest CPU burst.
@@ -75,7 +75,7 @@ npm install
 npm test
 ```
 
-There are 37 tests. They load `scheduler.js`, the same file the page ships, and check completion, turnaround, waiting and response times, plus the context switch count and the time log in some cases. They cover all 9 algorithms, arrival order, preemption, ties and context switch time. No test uses an IO burst yet, and `script.js` has no unit tests.
+There are 38 tests. They load `scheduler.js`, the same file the page ships, and check completion, turnaround, waiting and response times, plus the context switch count and the time log in some cases. They cover all 9 algorithms, arrival order, preemption, ties and context switch time. A few tests use IO bursts; `script.js` has no unit tests.
 
 `npm run lint`, `npm run format:check` and `npx htmlhint index.html` run in CI next to the tests.
 

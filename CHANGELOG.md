@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The timeline shows IO bursts as hatched bars.
 - Load an example menu: mixed arrivals, convoy effect, CPU and IO bursts, a long job behind short ones.
 - Copy link button: the URL carries the processes and settings, so a shared link opens the same example.
 - Demo GIF at the top of the README.
