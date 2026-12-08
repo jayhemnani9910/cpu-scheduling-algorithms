@@ -24,7 +24,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 - 4-space indent, double quotes, prettier enforces it. `let` is common, keep the style.
 - Comments are short lower-case `//` lines explaining the why.
 - Time steps one unit at a time; output.schedule entries are `[id, length]`, id 1-based, -1 idle, -2 context switch.
-- Chart libraries come from CDN (Google Charts timeline; Chart.js 4: `scales.x`/`scales.y`, `Chart.defaults.color`).
+- Gantt and Timeline are plain HTML/CSS (`drawTimeline` in script.js, `.tl-*` classes in style.css). Only Chart.js 4 comes from a CDN (`scales.x`/`scales.y`, `Chart.defaults.color`).
 
 ## Gotchas
 

@@ -56,7 +56,7 @@ Rules the engine follows:
 
 ## How it works
 
-It's a static page with no build step. `scheduler.js` is the engine: all 9 algorithms and the state machine, with no DOM code. It steps time one unit at a time and records the schedule and a time log. `script.js` reads the form, runs the engine, and draws the results with Google Charts (Gantt and timeline) and Chart.js (the comparison charts). Both chart libraries load from a CDN.
+It's a static page with no build step. `scheduler.js` is the engine: all 9 algorithms and the state machine, with no DOM code. It steps time one unit at a time and records the schedule and a time log. `script.js` reads the form, runs the engine, and draws the Gantt chart and timeline as plain HTML and CSS, and the comparison charts with Chart.js, which loads from a CDN.
 
 | File                      | Purpose                                                   |
 | ------------------------- | --------------------------------------------------------- |

@@ -188,9 +188,6 @@ function showSummary(input, output) {
     );
 }
 
-//google timelines take dates, so time t becomes t seconds past midnight
-const toDate = (t) => new Date(0, 0, 0, 0, 0, t);
-
 //the same process gets the same colour in both timelines, id is 1-based
 const PROCESS_COLORS = [
     "#3366CC",
@@ -206,28 +203,6 @@ const PROCESS_COLORS = [
 ];
 const processColor = (id) => PROCESS_COLORS[(id - 1) % PROCESS_COLORS.length];
 
-function drawTimeline(card, columns, rows, rowCount, end, { timeline, ...options }) {
-    let scroll = document.createElement("div");
-    scroll.className = "chart-scroll";
-    let container = document.createElement("div");
-    scroll.appendChild(container);
-    card.appendChild(scroll);
-
-    google.charts.load("current", { packages: ["timeline"] });
-    google.charts.setOnLoadCallback(() => {
-        let data = new google.visualization.DataTable();
-        columns.forEach((column) => data.addColumn(column));
-        data.addRows(rows);
-        new google.visualization.Timeline(container).draw(data, {
-            width: end >= 20 ? 0.05 * end * screen.availWidth : "100%",
-            height: rowCount * 41 + 50,
-            backgroundColor: css("--surface"),
-            timeline: { rowLabelStyle: { color: css("--text") }, ...timeline },
-            ...options,
-        });
-    });
-}
-
 //walk the schedule and hand each entry its start and end time
 function withTimes(schedule) {
     let time = 0;
@@ -238,50 +213,82 @@ function withTimes(schedule) {
     });
 }
 
+const percent = (t, end) => (t / end) * 100 + "%";
+
+//at most about 20 ticks: every 1, 2, 5, 10, 20, 50... units
+function tickStep(end) {
+    for (let step = 1; ; step *= 10) {
+        for (let size of [step, 2 * step, 5 * step]) {
+            if (end / size <= 20) {
+                return size;
+            }
+        }
+    }
+}
+
+//rows of bars on a shared time axis; hover a bar for its exact start and end
+function drawTimeline(card, rows, end) {
+    let step = tickStep(end);
+    let ticks = [];
+    for (let t = 0; t <= end; t += step) {
+        ticks.push(t);
+    }
+    let showLabels = rows.some(({ label }) => label);
+    let rowHTML = rows
+        .map(
+            ({ label, bars }) => `<div class="tl-row">
+                ${showLabels ? `<span class="tl-label">${label}</span>` : ""}
+                <div class="tl-track">${bars
+                    .map(
+                        ({ start, end: stop, text, color, light }) =>
+                            `<div class="tl-bar${light ? " light" : ""}" style="left: ${percent(start, end)}; width: ${percent(stop - start, end)}; background: ${color}" title="${text}: ${start} to ${stop}">${text}</div>`
+                    )
+                    .join("")}</div>
+            </div>`
+        )
+        .join("");
+    let axis = ticks
+        .map((t) => `<span class="tl-tick" style="left: ${percent(t, end)}">${t}</span>`)
+        .join("");
+    card.insertAdjacentHTML(
+        "beforeend",
+        `<div class="chart-scroll"><div class="tl${showLabels ? " labelled" : ""}" style="min-width: ${end > 150 ? end * 6 + "px" : "0"}">
+            ${rowHTML}
+            <div class="tl-row"><span class="tl-label"></span><div class="tl-axis">${axis}</div></div>
+        </div></div>`
+    );
+}
+
 function showGanttChart(output) {
     let card = section("Gantt chart", "CS is a context switch, Idle means no process was ready.");
-    let entries = withTimes(output.schedule);
-    let rows = entries
-        .filter(({ start, end }) => end > start)
-        .map(({ id, start, end }) => {
-            let [label, color] =
-                id === -2
-                    ? ["CS", css("--switch")]
-                    : id === -1
-                      ? ["Idle", css("--idle")]
-                      : ["P" + id, processColor(id)];
-            return ["Time", label, color, toDate(start), toDate(end)];
-        });
-    let columns = [
-        { type: "string", id: "Gantt Chart" },
-        { type: "string", id: "Process" },
-        { type: "string", id: "style", role: "style" },
-        { type: "date", id: "Start" },
-        { type: "date", id: "End" },
-    ];
+    let entries = withTimes(output.schedule).filter(({ start, end }) => end > start);
+    let bars = entries.map(({ id, start, end }) =>
+        id === -2
+            ? { start, end, text: "CS", color: "var(--switch)" }
+            : id === -1
+              ? { start, end, text: "Idle", color: "var(--idle)", light: true }
+              : { start, end, text: "P" + id, color: processColor(id) }
+    );
     let end = entries.length ? entries[entries.length - 1].end : 0;
-    drawTimeline(card, columns, rows, 1, end, {
-        timeline: { showRowLabels: false },
-        avoidOverlappingGridLines: false,
-    });
+    drawTimeline(card, [{ label: "", bars }], end);
 }
 
 function showTimelineChart(input, output) {
     let card = section("Timeline", "When each process held the CPU.");
     let entries = withTimes(output.schedule);
-    let rows = entries
-        .filter(({ id }) => id > 0)
-        .sort((a, b) => a.id - b.id)
-        .map(({ id, start, end }) => ["P" + id, toDate(start), toDate(end)]);
-    let columns = [
-        { type: "string", id: "Process" },
-        { type: "date", id: "Start" },
-        { type: "date", id: "End" },
-    ];
+    let rows = input.processId.map((i) => ({
+        label: "P" + (i + 1),
+        bars: entries
+            .filter(({ id }) => id === i + 1)
+            .map(({ start, end }) => ({
+                start,
+                end,
+                text: "P" + (i + 1),
+                color: processColor(i + 1),
+            })),
+    }));
     let end = entries.length ? entries[entries.length - 1].end : 0;
-    drawTimeline(card, columns, rows, input.processId.length, end, {
-        colors: input.processId.map((i) => processColor(i + 1)),
-    });
+    drawTimeline(card, rows, end);
 }
 
 function showFinalTable(input, output) {

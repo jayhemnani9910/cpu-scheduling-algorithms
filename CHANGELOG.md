@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - README rewritten: usage, algorithm table, tie rules, what the tests cover.
 - CONTRIBUTING lists the CI checks, PR rules and what to put in a bug report.
 - `.gitignore` ignores every `.env*` file except `.env.example`.
+- Gantt chart and timeline are drawn in plain HTML and CSS. Google Charts is gone, and its axis no longer wraps to 0 after 59.
+- Comparison charts use Chart.js 4.6.3.
+- The time log keeps a preemptive process in Running until something better is ready.
+- The RR sweep and the algorithm comparison skip the time log, so big bursts are much faster.
 
 ## 2026-10-07
 
