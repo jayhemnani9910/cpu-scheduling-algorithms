@@ -1,0 +1,41 @@
+# cpu-scheduling-algorithms
+
+Static page that runs 9 CPU scheduling algorithms (FCFS, SJF, SRTF, LJF, LRTF, PNP, PP,
+RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on GitHub Pages.
+
+## Commands (verified)
+
+- `npm install`
+- `npm test` (23 tests, node, no framework)
+- `npm run lint` (eslint), `npm run format:check` (prettier), `npx --yes htmlhint index.html`
+- Run: `python3 -m http.server 8000`, open http://localhost:8000
+- Browser smoke: `node ~/.claude/skills/audit/browse.js .` (follows `browse.json`, exit 0 = no console errors; writes `.audit/`, delete it after)
+- CI runs all four checks on node 20; Pages deploys on push to main.
+
+## Layout
+
+- `scheduler.js`: engine. No DOM. Loaded by a script tag AND `require`d by tests, so keep the `module.exports` guard at the bottom.
+- `script.js`: UI. Reads the form, calls the engine, draws charts. Uses globals from scheduler.js (`Input`, `CPUScheduler`, ...).
+- `index.html`, `style.css`: layout, CSS vars for theme colours (`--surface`, `--switch`, `--idle`...).
+- `tests/scheduler.test.js`: `runTest(name, processes, algo, expected, options)`; processes use `bt` or `processTime: [cpu, io, cpu...]`.
+
+## Conventions
+
+- 4-space indent, double quotes, prettier enforces it. `let` is common, keep the style.
+- Comments are short lower-case `//` lines explaining the why.
+- Time steps one unit at a time; output.schedule entries are `[id, length]`, id 1-based, -1 idle, -2 context switch.
+- Chart libraries come from CDN (Google Charts, Chart.js 2.x API: `yAxes`, `gridLines`).
+
+## Gotchas
+
+- The engine counts a context switch after the last process; the UI shows `contextSwitches - 1`. Tests assert the raw engine count.
+- Cost grows with total burst time (one step per time unit, deep-copied time log snapshot per step). The RR chart runs one schedule per quantum.
+- Ties go to the lower process id; burst-based algorithms compare total remaining CPU time, not the current burst. README documents these rules: change README if you change them.
+- Open issues #9-#12 are good-first-issues for outside contributors; leave them for contributors.
+
+## Do not touch
+
+- `.github/workflows/jekyll-gh-pages.yml` (deploy), `LICENSE`, `docs/demo.gif`.
+
+After a change that alters how to run it, the layout, or behaviour, update this file,
+.claude/agents/ and README in the same commit.
