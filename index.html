@@ -109,7 +109,10 @@
                             In preemptive mode the next process is chosen before the context switch
                             starts.
                         </li>
-                        <li>No context switch is counted at the very start or end.</li>
+                        <li>
+                            A context switch happens only when a process leaves the CPU and another
+                            one is ready. None at the start, at the end, or into an idle CPU.
+                        </li>
                     </ul>
                 </details>
             </section>

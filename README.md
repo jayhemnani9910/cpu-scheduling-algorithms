@@ -53,7 +53,7 @@ Rules the engine follows:
 - Burst-based algorithms compare the total CPU burst time.
 - Waiting time is turnaround minus CPU time, so time spent in IO counts as waiting.
 - In preemptive mode the next process is chosen before the context switch starts.
-- No context switch is counted at the very start or the end.
+- A context switch happens only when a process leaves the CPU and another one is ready to take it. So there is none at the start, none at the end, none into an idle CPU, and none when a lone process goes to IO and comes back.
 
 ## How it works
 

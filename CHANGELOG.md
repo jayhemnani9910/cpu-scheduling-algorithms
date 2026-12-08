@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The timeline shows IO bursts as hatched bars.
 - Load an example menu: mixed arrivals, convoy effect, CPU and IO bursts, a long job behind short ones.
+- (design call) Context switches only happen when another process is ready: none into an idle CPU, none after the last process, none for a lone process going to IO. The time log now ends at the last completion.
 - Copy link button: the URL carries the processes and settings, so a shared link opens the same example.
 - Demo GIF at the top of the README.
 - CHANGELOG.

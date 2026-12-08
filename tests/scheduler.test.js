@@ -446,8 +446,48 @@ runTest(
         { at: 0, bt: 3 },
     ],
     "rr",
-    { ct: [5, 6], switches: [6] },
+    { ct: [5, 6], switches: [5] },
     { timeQuantum: 1, contextSwitch: 0 }
+);
+
+// ---- When a context switch happens ----
+console.log("\n── When a context switch happens ──");
+
+runTest(
+    "Lone process going to IO: no switch, IO is not delayed",
+    [{ at: 0, processTime: [2, 1, 2] }],
+    "fcfs",
+    { ct: [5], switches: [0] },
+    { contextSwitch: 5 }
+);
+
+runTest(
+    "Gap between processes: no switch into an idle CPU",
+    [
+        { at: 0, bt: 2 },
+        { at: 10, bt: 2 },
+    ],
+    "fcfs",
+    { ct: [2, 12], switches: [0] },
+    { contextSwitch: 1 }
+);
+
+runTest(
+    "Time log ends at the last completion",
+    [
+        { at: 0, bt: 3 },
+        { at: 0, bt: 2 },
+    ],
+    "fcfs",
+    {
+        ct: [3, 7],
+        switches: [1],
+        check: (output) => {
+            const last = output.timeLog[output.timeLog.length - 1].time;
+            return last === 7 ? null : `time log ends at t=${last}, expected 7`;
+        },
+    },
+    { contextSwitch: 2 }
 );
 
 // ---- Preemptive ties ----

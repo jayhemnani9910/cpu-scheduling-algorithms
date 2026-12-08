@@ -302,7 +302,7 @@ function showSummary(input, output) {
         ["Throughput", round(input.processId.length / lastCompletion, 3) + " / unit"],
     ];
     if (input.contextSwitch > 0) {
-        stats.push(["Context switches", output.contextSwitches - 1]);
+        stats.push(["Context switches", output.contextSwitches]);
     }
     let card = section("Results: " + algoSelect.selectedOptions[0].text);
     card.insertAdjacentHTML(
@@ -602,7 +602,7 @@ function showRoundRobinChart(input) {
         let output = schedule(rrInput, false);
         quanta.push(quantum);
         output.averageTimes.forEach((value, i) => series[i].push(value));
-        series[4].push(Math.max(0, output.contextSwitches - 1));
+        series[4].push(output.contextSwitches);
     }
     let datasets = [...METRICS, ["Context switches", "#990099"]].map(([label, color], i) => ({
         label,

@@ -296,19 +296,22 @@ function CPUScheduler(input, utility, output, priorityPreference = 1, recordLog 
                         log.move.push(3);
                         snapshot();
                     }
-                    //no switch when the preempted process is the only one ready
-                    if (!(log.ready.length === 1 && log.ready[0] === found)) {
+                    //switch only when another process is ready to take the CPU
+                    if (log.ready.some((id) => id !== found)) {
                         contextSwitch();
                     }
                 }
             } else if (burstDone) {
                 endBurst(found);
-                contextSwitch();
+                updateReadyQueue();
+                //no switch into an idle CPU, or after the last process
+                if (log.ready.length > 0) {
+                    contextSwitch();
+                }
             }
         }
         snapshot();
     }
-    output.schedule.pop();
 }
 
 if (typeof module !== "undefined") {
