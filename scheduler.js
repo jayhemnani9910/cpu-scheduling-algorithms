@@ -101,8 +101,8 @@ function reduceSchedule(schedule) {
 //drop snapshots that show the same time and lanes as the next one; the player
 //works out moves from the lanes, so `move` alone does not make a new frame
 function reduceTimeLog(timeLog) {
-    const key = (entry) =>
-        JSON.stringify(entry, (name, value) => (name === "move" ? undefined : value));
+    const key = ({ time, remain, ready, running, block, terminate }) =>
+        [time, remain, ready, running, block, terminate].join("|");
     return timeLog.filter(
         (entry, i) => i === timeLog.length - 1 || key(entry) !== key(timeLog[i + 1])
     );
@@ -146,7 +146,16 @@ function CPUScheduler(input, utility, output, priorityPreference = 1, recordLog 
 
     function snapshot() {
         if (recordLog) {
-            output.timeLog.push(JSON.parse(JSON.stringify(log)));
+            //a plain copy: much faster than a JSON round trip, and this runs every tick
+            output.timeLog.push({
+                time: log.time,
+                remain: log.remain.slice(),
+                ready: log.ready.slice(),
+                running: log.running.slice(),
+                block: log.block.slice(),
+                terminate: log.terminate.slice(),
+                move: log.move.slice(),
+            });
         }
         log.move = [];
     }
