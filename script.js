@@ -152,14 +152,19 @@ function linkHash() {
 }
 
 //returns false when the hash holds no processes, so the caller keeps the example
+//a link must not load more than a page could sensibly run
+const LINK_MAX_PROCESSES = 20;
+const LINK_MAX_BURSTS = 9;
+
 function loadHash(hash) {
     let params = new URLSearchParams(hash.slice(1));
     let processes = (params.get("p") || "")
         .split("_")
         .filter(Boolean)
+        .slice(0, LINK_MAX_PROCESSES)
         .map((text) => {
             let [priority, arrival, bursts = ""] = text.split(".");
-            bursts = bursts.split("-");
+            bursts = bursts.split("-").slice(0, LINK_MAX_BURSTS);
             //bursts alternate CPU, IO, CPU, so a whole process needs an odd count
             if (bursts.length % 2 === 0) {
                 bursts.pop();
@@ -339,10 +344,13 @@ function withTimes(schedule) {
 const percent = (t, end) => (t / end) * 100 + "%";
 
 //at most about 20 ticks: every 1, 2, 5, 10, 20, 50... units
-function tickStep(end) {
+const MIN_UNIT_PX = 8;
+
+//every 1, 2, 5, 10, 20, 50... units, so ticks sit at least ~40 px apart
+function tickStep(unitPx) {
     for (let step = 1; ; step *= 10) {
         for (let size of [step, 2 * step, 5 * step]) {
-            if (end / size <= 20) {
+            if (size * unitPx >= 40) {
                 return size;
             }
         }
@@ -351,7 +359,8 @@ function tickStep(end) {
 
 //rows of bars on a shared time axis; hover a bar for its exact start and end
 function drawTimeline(card, rows, end) {
-    let step = tickStep(end);
+    let unitPx = Math.max(MIN_UNIT_PX, card.clientWidth / end);
+    let step = tickStep(unitPx);
     let ticks = [];
     for (let t = 0; t <= end; t += step) {
         ticks.push(t);
@@ -375,7 +384,7 @@ function drawTimeline(card, rows, end) {
         .join("");
     card.insertAdjacentHTML(
         "beforeend",
-        `<div class="chart-scroll"><div class="tl${showLabels ? " labelled" : ""}" style="min-width: ${end * 8}px">
+        `<div class="chart-scroll"><div class="tl${showLabels ? " labelled" : ""}" style="min-width: ${end * MIN_UNIT_PX}px">
             ${rowHTML}
             <div class="tl-row"><span class="tl-label"></span><div class="tl-axis">${axis}</div></div>
         </div></div>`

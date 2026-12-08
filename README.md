@@ -75,7 +75,7 @@ npm install
 npm test
 ```
 
-There are 38 tests. They load `scheduler.js`, the same file the page ships, and check completion, turnaround, waiting and response times, plus the context switch count and the time log in some cases. They cover all 9 algorithms, arrival order, preemption, ties and context switch time. A few tests use IO bursts; `script.js` has no unit tests.
+The tests load `scheduler.js`, the same file the page ships, and check completion, turnaround, waiting and response times, plus the context switch count and the time log in some cases. They cover all 9 algorithms, arrival order, preemption, ties and context switch time. A few tests use IO bursts; `script.js` has no unit tests.
 
 `npm run lint`, `npm run format:check` and `npx htmlhint index.html` run in CI next to the tests.
 
