@@ -415,6 +415,14 @@ function showTimeLog(output) {
 //---------- comparison charts ----------
 
 function drawChart(card, type, labels, datasets, xLabel) {
+    //Chart.js comes from a CDN; without it, say so and keep the rest of the results
+    if (typeof Chart === "undefined") {
+        card.insertAdjacentHTML(
+            "beforeend",
+            `<p class="subtitle">This chart needs Chart.js, which did not load. Check your internet connection.</p>`
+        );
+        return;
+    }
     Chart.defaults.color = css("--muted");
     Chart.defaults.borderColor = css("--border");
     let box = document.createElement("div");
