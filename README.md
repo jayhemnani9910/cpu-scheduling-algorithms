@@ -52,10 +52,10 @@ A non-preemptive process keeps the CPU until its CPU burst ends or it goes to IO
 Rules the engine follows:
 
 - Ties go to the lower process ID, in preemptive mode too: an equal newcomer takes the CPU only if its ID is lower than the running process.
-- Burst-based algorithms compare the CPU burst a process is on or will run next, not its total CPU time. SRTF and LRTF use what is left of that burst.
+- SJF, SRTF, LJF and LRTF compare the CPU burst a process is on or will run next, not its total CPU time. SRTF and LRTF use what is left of that burst. HRRN still uses total CPU time and the time since arrival.
 - Waiting time is time spent in the ready queue: turnaround minus CPU time minus IO time.
 - In preemptive mode the next process is chosen before the context switch starts.
-- A context switch happens only when a process leaves the CPU and another one is ready to take it. So there is none at the start, none at the end, none into an idle CPU, and none when a lone process goes to IO and comes back.
+- A context switch happens only when a process leaves the CPU and another one is ready to take it. So there is none at the start, none at the end, none into an idle CPU, and none when a lone process goes to IO and comes back. The next process is picked when the switch ends, so a process that returns from IO during the switch can still win the CPU back.
 
 ## How it works
 
