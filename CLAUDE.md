@@ -19,6 +19,10 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 - `index.html`, `style.css`: layout, CSS vars for theme colours (`--surface`, `--switch`, `--idle`...).
 - `tests/scheduler.test.js`: `runTest(name, processes, algo, expected, options)`; processes use `bt` or `processTime: [cpu, io, cpu...]`.
 
+## Limits
+
+- `MAX_PROCESSES`, `MAX_CPU_BURSTS`, `MAX_BURST`, `MAX_ARRIVAL` at the top of script.js, `max` on `#tq` (100) and `#context-switch` (10) in index.html. Worst case Calculate is ~0.5 s in Chromium; raise them only with a timing check.
+
 ## Share link
 
 - `#a=<algo>&o=<1|-1>&q=<quantum>&c=<switch>&p=<priority>.<arrival>.<b1-b2-b3>_...` (`linkHash`/`loadHash` in script.js). Every value goes through `clampInput`, so a link can never set what the form would not allow; `LINK_MAX_PROCESSES` (20) and `LINK_MAX_BURSTS` (9) cap how much a link can load. Keep old links loading if you change the format.

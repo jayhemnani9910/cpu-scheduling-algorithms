@@ -48,11 +48,18 @@
                     </label>
                     <label class="field rr-only">
                         <span>Time quantum</span>
-                        <input type="number" id="tq" min="1" step="1" value="1" />
+                        <input type="number" id="tq" min="1" max="100" step="1" value="1" />
                     </label>
                     <label class="field">
                         <span>Context switch time</span>
-                        <input type="number" id="context-switch" min="0" step="1" value="0" />
+                        <input
+                            type="number"
+                            id="context-switch"
+                            min="0"
+                            max="10"
+                            step="1"
+                            value="0"
+                        />
                     </label>
                 </div>
 
