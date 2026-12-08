@@ -19,6 +19,10 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 - `index.html`, `style.css`: layout, CSS vars for theme colours (`--surface`, `--switch`, `--idle`...).
 - `tests/scheduler.test.js`: `runTest(name, processes, algo, expected, options)`; processes use `bt` or `processTime: [cpu, io, cpu...]`.
 
+## Share link
+
+- `#a=<algo>&o=<1|-1>&q=<quantum>&c=<switch>&p=<priority>.<arrival>.<b1-b2-b3>_...` (`linkHash`/`loadHash` in script.js). Every value goes through `clampInput`, so a link can never set what the form would not allow. Keep old links loading if you change the format.
+
 ## Conventions
 
 - 4-space indent, double quotes, prettier enforces it. `let` is common, keep the style.

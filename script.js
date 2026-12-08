@@ -98,15 +98,18 @@ processBody.onclick = (event) => {
     refreshRows();
 };
 
-//whole numbers only, never below the input's min
-document.getElementById("setup").addEventListener("change", (event) => {
-    let input = event.target;
-    if (input.type !== "number") {
-        return;
-    }
+//whole numbers only, inside the input's min and max
+function clampInput(input) {
     let value = Number(input.value);
     let min = Number(input.min);
-    input.value = Number.isInteger(value) && value >= min ? value : min;
+    let max = input.max === "" ? Infinity : Number(input.max);
+    input.value = Number.isInteger(value) ? Math.min(Math.max(value, min), max) : min;
+}
+
+document.getElementById("setup").addEventListener("change", (event) => {
+    if (event.target.type === "number") {
+        clampInput(event.target);
+    }
 });
 
 //bursts run CPU, IO, CPU, ...; each process starts with one CPU burst
@@ -120,9 +123,79 @@ function setProcesses(processes) {
             burstBox.insertAdjacentHTML("beforeend", burstHTML("IO") + burstHTML("CPU"));
         }
         let inputs = row.querySelectorAll("input");
-        [priority, arrival, ...bursts].forEach((value, i) => (inputs[i].value = value));
+        [priority, arrival, ...bursts].forEach((value, i) => {
+            inputs[i].value = value;
+            clampInput(inputs[i]);
+        });
     });
     refreshRows();
+}
+
+//---------- share link ----------
+
+//#a=rr&o=1&q=2&c=1&p=3.0.6_1.0.2_2.2.3-2-1 (p: priority.arrival.bursts per process)
+function linkHash() {
+    let processes = [...processBody.rows].map((row) => {
+        let [priority, arrival, ...bursts] = [...row.querySelectorAll("input")].map(
+            (el) => el.value
+        );
+        return [priority, arrival, bursts.join("-")].join(".");
+    });
+    let params = new URLSearchParams({
+        a: algoSelect.value,
+        o: priorityOrder.value,
+        q: timeQuantum.value,
+        c: contextSwitch.value,
+        p: processes.join("_"),
+    });
+    return "#" + params.toString();
+}
+
+//returns false when the hash holds no processes, so the caller keeps the example
+function loadHash(hash) {
+    let params = new URLSearchParams(hash.slice(1));
+    let processes = (params.get("p") || "")
+        .split("_")
+        .filter(Boolean)
+        .map((text) => {
+            let [priority, arrival, bursts = ""] = text.split(".");
+            bursts = bursts.split("-");
+            //bursts alternate CPU, IO, CPU, so a whole process needs an odd count
+            if (bursts.length % 2 === 0) {
+                bursts.pop();
+            }
+            return { priority, arrival, bursts };
+        });
+    if (processes.length === 0) {
+        return false;
+    }
+    if (params.get("a") in ALGORITHM_NAMES) {
+        algoSelect.value = params.get("a");
+    }
+    if (["1", "-1"].includes(params.get("o"))) {
+        priorityOrder.value = params.get("o");
+    }
+    [
+        [timeQuantum, "q"],
+        [contextSwitch, "c"],
+    ].forEach(([input, key]) => {
+        if (params.has(key)) {
+            input.value = params.get(key);
+            clampInput(input);
+        }
+    });
+    setProcesses(processes);
+    return true;
+}
+
+function copyLink() {
+    let button = document.getElementById("share");
+    history.replaceState(null, "", linkHash());
+    navigator.clipboard.writeText(location.href).then(
+        () => (button.textContent = "Link copied"),
+        () => (button.textContent = "Link is in the address bar")
+    );
+    setTimeout(() => (button.textContent = "Copy link"), 2000);
 }
 
 //shown on first load and after Reset, so Calculate gives a useful picture right away
@@ -135,6 +208,7 @@ const EXAMPLE = [
 
 function reset() {
     stopTimeLog();
+    history.replaceState(null, "", location.pathname + location.search);
     setProcesses(EXAMPLE);
     algoSelect.value = "fcfs";
     priorityOrder.value = "1";
@@ -533,7 +607,10 @@ function calculate() {
 algoSelect.onchange = syncSettings;
 document.getElementById("add-process").onclick = addProcess;
 document.getElementById("reset").onclick = reset;
+document.getElementById("share").onclick = copyLink;
 document.getElementById("calculate").onclick = calculate;
 
-setProcesses(EXAMPLE);
+if (!loadHash(location.hash)) {
+    setProcesses(EXAMPLE);
+}
 syncSettings();

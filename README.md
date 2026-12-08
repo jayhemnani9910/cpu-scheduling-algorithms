@@ -19,6 +19,7 @@ Then open http://localhost:8000. Or use the live page: https://jayhemnani9910.gi
 2. Set a context switch time if you want one. It defaults to 0.
 3. Edit the 4-process example the page starts with, or add your own processes. Each one has an arrival time and a list of bursts: CPU, then IO, then CPU, and so on. Use `+ IO` to add an IO burst and a CPU burst.
 4. Press Calculate.
+5. Press Copy link to share these exact processes and settings. The link carries them in the URL after `#`.
 
 You get:
 
