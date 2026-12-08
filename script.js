@@ -169,7 +169,7 @@ function loadHash(hash) {
     if (processes.length === 0) {
         return false;
     }
-    if (params.get("a") in ALGORITHM_NAMES) {
+    if (Object.hasOwn(ALGORITHM_NAMES, params.get("a"))) {
         algoSelect.value = params.get("a");
     }
     if (["1", "-1"].includes(params.get("o"))) {
@@ -191,10 +191,15 @@ function loadHash(hash) {
 function copyLink() {
     let button = document.getElementById("share");
     history.replaceState(null, "", linkHash());
-    navigator.clipboard.writeText(location.href).then(
-        () => (button.textContent = "Link copied"),
-        () => (button.textContent = "Link is in the address bar")
-    );
+    let inAddressBar = () => (button.textContent = "Link is in the address bar");
+    //no clipboard API on plain http pages other than localhost
+    if (navigator.clipboard) {
+        navigator.clipboard
+            .writeText(location.href)
+            .then(() => (button.textContent = "Link copied"), inAddressBar);
+    } else {
+        inAddressBar();
+    }
     setTimeout(() => (button.textContent = "Copy link"), 2000);
 }
 
@@ -370,7 +375,7 @@ function drawTimeline(card, rows, end) {
         .join("");
     card.insertAdjacentHTML(
         "beforeend",
-        `<div class="chart-scroll"><div class="tl${showLabels ? " labelled" : ""}" style="min-width: ${end > 150 ? end * 6 + "px" : "0"}">
+        `<div class="chart-scroll"><div class="tl${showLabels ? " labelled" : ""}" style="min-width: ${end * 8}px">
             ${rowHTML}
             <div class="tl-row"><span class="tl-label"></span><div class="tl-axis">${axis}</div></div>
         </div></div>`
@@ -652,3 +657,12 @@ if (!loadHash(location.hash)) {
     setProcesses(EXAMPLE);
 }
 syncSettings();
+
+//a second shared link opened in the same tab only changes the hash
+window.addEventListener("hashchange", () => {
+    if (loadHash(location.hash)) {
+        stopTimeLog();
+        syncSettings();
+        outputDiv.innerHTML = emptyState;
+    }
+});
