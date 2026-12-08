@@ -18,6 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Gantt chart and timeline are drawn in plain HTML and CSS. Google Charts is gone, and its axis no longer wraps to 0 after 59.
 - Comparison charts use Chart.js 4.6.3.
 - The time log keeps a preemptive process in Running until something better is ready.
+- The page starts with a 4-process example (also what Reset goes back to), so Calculate shows something useful right away.
 - The RR sweep and the algorithm comparison skip the time log, so big bursts are much faster.
 
 ## 2026-10-07

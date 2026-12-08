@@ -109,10 +109,33 @@ document.getElementById("setup").addEventListener("change", (event) => {
     input.value = Number.isInteger(value) && value >= min ? value : min;
 });
 
+//bursts run CPU, IO, CPU, ...; each process starts with one CPU burst
+function setProcesses(processes) {
+    processBody.innerHTML = "";
+    processes.forEach(({ priority, arrival, bursts }) => {
+        addProcess();
+        let row = processBody.rows[processBody.rows.length - 1];
+        let burstBox = row.querySelector(".bursts");
+        for (let i = 1; i < bursts.length; i += 2) {
+            burstBox.insertAdjacentHTML("beforeend", burstHTML("IO") + burstHTML("CPU"));
+        }
+        let inputs = row.querySelectorAll("input");
+        [priority, arrival, ...bursts].forEach((value, i) => (inputs[i].value = value));
+    });
+    refreshRows();
+}
+
+//shown on first load and after Reset, so Calculate gives a useful picture right away
+const EXAMPLE = [
+    { priority: 3, arrival: 0, bursts: [6] },
+    { priority: 1, arrival: 0, bursts: [2] },
+    { priority: 2, arrival: 2, bursts: [3, 2, 1] },
+    { priority: 4, arrival: 4, bursts: [4] },
+];
+
 function reset() {
     stopTimeLog();
-    processBody.innerHTML = "";
-    addProcess();
+    setProcesses(EXAMPLE);
     algoSelect.value = "fcfs";
     priorityOrder.value = "1";
     timeQuantum.value = 1;
@@ -512,5 +535,5 @@ document.getElementById("add-process").onclick = addProcess;
 document.getElementById("reset").onclick = reset;
 document.getElementById("calculate").onclick = calculate;
 
-addProcess();
+setProcesses(EXAMPLE);
 syncSettings();

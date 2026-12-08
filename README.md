@@ -17,7 +17,7 @@ Then open http://localhost:8000. Or use the live page: https://jayhemnani9910.gi
 
 1. Pick an algorithm. Set the time quantum for Round Robin, or the priority order for the priority algorithms.
 2. Set a context switch time if you want one. It defaults to 0.
-3. Add processes. Each one has an arrival time and a list of bursts: CPU, then IO, then CPU, and so on. Use `+ IO` to add an IO burst and a CPU burst.
+3. Edit the 4-process example the page starts with, or add your own processes. Each one has an arrival time and a list of bursts: CPU, then IO, then CPU, and so on. Use `+ IO` to add an IO burst and a CPU burst.
 4. Press Calculate.
 
 You get:
