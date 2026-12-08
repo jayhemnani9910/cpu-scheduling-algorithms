@@ -21,7 +21,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 
 ## Limits
 
-- `MAX_PROCESSES`, `MAX_CPU_BURSTS`, `MAX_BURST`, `MAX_ARRIVAL` at the top of script.js, `max` on `#tq` (100) and `#context-switch` (10) in index.html. Worst case Calculate is ~0.5 s in Chromium; raise them only with a timing check.
+- `MAX_PROCESSES`, `MAX_CPU_BURSTS`, `MAX_BURST`, `MAX_ARRIVAL` at the top of script.js, `max` on `#tq` (100) and `#context-switch` (10) in index.html. Worst case (20 x 5 x 100-unit bursts, RR quantum 1, switch 10) blocks ~1 s in Chromium; raise them only with a timing check.
 
 ## Share link
 

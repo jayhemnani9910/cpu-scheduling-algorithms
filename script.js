@@ -43,7 +43,7 @@ function syncSettings() {
     document.body.classList.toggle("show-rr", algorithm === "rr");
 }
 
-//limits keep one Calculate well under a second (the RR chart runs one schedule per quantum)
+//limits keep one Calculate to about a second at worst (the RR chart runs one schedule per quantum)
 const MAX_PROCESSES = 20;
 const MAX_CPU_BURSTS = 5;
 const MAX_BURST = 100;

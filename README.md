@@ -21,7 +21,7 @@ Then open http://localhost:8000. Or use the live page: https://jayhemnani9910.gi
 4. Press Calculate.
 5. Press Copy link to share these exact processes and settings. The link carries them in the URL after `#`.
 
-Limits, so one Calculate stays under a second: up to 20 processes, 5 CPU bursts each, bursts 1 to 100, arrival 0 to 999, time quantum 1 to 100, context switch 0 to 10.
+Limits, so one Calculate takes at most about a second: up to 20 processes, 5 CPU bursts each, bursts 1 to 100, arrival 0 to 999, time quantum 1 to 100, context switch 0 to 10.
 
 You get:
 
