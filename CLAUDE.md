@@ -6,7 +6,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 ## Commands (verified)
 
 - `npm install`
-- `npm test` (26 tests, node, no framework)
+- `npm test` (35 tests, node, no framework)
 - `npm run lint` (eslint), `npm run format:check` (prettier), `npx --yes htmlhint index.html`
 - Run: `python3 -m http.server 8000`, open http://localhost:8000
 - Browser smoke: `node ~/.claude/skills/audit/browse.js .` (follows `browse.json`, exit 0 = no console errors; writes `.audit/`, delete it after)
@@ -29,7 +29,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 ## Gotchas
 
 - The engine counts a context switch after the last process; the UI shows `contextSwitches - 1`. Tests assert the raw engine count.
-- Cost grows with total burst time (one step per time unit, deep-copied time log snapshot per step). The RR chart runs one schedule per quantum.
+- Cost grows with total burst time (one step per time unit, deep-copied time log snapshot per step). The RR chart and the comparison run one schedule per quantum/algorithm, so they pass `recordLog = false` to skip the time log (60x faster).
 - Ties go to the lower process id; burst-based algorithms compare total remaining CPU time, not the current burst. README documents these rules: change README if you change them.
 - Open issues #9-#12 are good-first-issues for outside contributors; leave them for contributors.
 

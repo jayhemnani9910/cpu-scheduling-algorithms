@@ -485,6 +485,37 @@ runTest(
     }
 );
 
+// ---- Numbers without the time log ----
+console.log("\n── Without the time log ──");
+
+for (const algorithm of ["fcfs", "sjf", "srtf", "ljf", "lrtf", "pnp", "pp", "rr", "hrrn"]) {
+    totalTests++;
+    const processes = [
+        { at: 0, processTime: [3, 2, 2] },
+        { at: 1, bt: 4 },
+        { at: 2, processTime: [1, 1, 3] },
+    ];
+    const results = [true, false].map((recordLog) => {
+        const input = createInput(processes, algorithm, { timeQuantum: 2, contextSwitch: 1 });
+        const utility = new Utility();
+        setUtility(input, utility);
+        const output = new Output();
+        CPUScheduler(input, utility, output, 1, recordLog);
+        setOutput(input, output);
+        return output;
+    });
+    const numbers = ({ schedule, completionTime, responseTime, averageTimes, contextSwitches }) =>
+        JSON.stringify([schedule, completionTime, responseTime, averageTimes, contextSwitches]);
+    const name = `${algorithm.toUpperCase()}: same numbers, no time log kept`;
+    if (numbers(results[0]) === numbers(results[1]) && results[1].timeLog.length === 0) {
+        passedTests++;
+        console.log(`  ✅ ${name}`);
+    } else {
+        failedTests++;
+        console.log(`  ❌ ${name}`);
+    }
+}
+
 // ==================== SUMMARY ====================
 
 console.log("\n══════════════════════════════════════════════════");

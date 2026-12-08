@@ -128,7 +128,8 @@ function setOutput(input, output) {
     output.averageTimes = outputAverageTimes(output, n);
 }
 
-function CPUScheduler(input, utility, output, priorityPreference = 1) {
+//recordLog false skips the time log, for callers that only need the numbers
+function CPUScheduler(input, utility, output, priorityPreference = 1, recordLog = true) {
     let log = new TimeLog();
     log.remain = input.processId.slice();
 
@@ -143,7 +144,9 @@ function CPUScheduler(input, utility, output, priorityPreference = 1) {
     }
 
     function snapshot() {
-        output.timeLog.push(JSON.parse(JSON.stringify(log)));
+        if (recordLog) {
+            output.timeLog.push(JSON.parse(JSON.stringify(log)));
+        }
         log.move = [];
     }
 

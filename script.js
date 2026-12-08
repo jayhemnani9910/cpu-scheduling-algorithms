@@ -143,11 +143,11 @@ function readInput(algorithm = algoSelect.value) {
     return input;
 }
 
-function schedule(input) {
+function schedule(input, recordLog = true) {
     let utility = new Utility();
     let output = new Output();
     setUtility(input, utility);
-    CPUScheduler(input, utility, output, Number(priorityOrder.value));
+    CPUScheduler(input, utility, output, Number(priorityOrder.value), recordLog);
     setOutput(input, output);
     return output;
 }
@@ -441,7 +441,7 @@ function showRoundRobinChart(input) {
     for (let quantum = 1; quantum <= longestBurst; quantum++) {
         let rrInput = readInput("rr");
         rrInput.timeQuantum = quantum;
-        let output = schedule(rrInput);
+        let output = schedule(rrInput, false);
         quanta.push(quantum);
         output.averageTimes.forEach((value, i) => series[i].push(value));
         series[4].push(Math.max(0, output.contextSwitches - 1));
@@ -462,7 +462,9 @@ function showAlgorithmChart() {
         "Average times for the same processes under every algorithm. Lower is better."
     );
     let algorithms = Object.keys(ALGORITHM_NAMES);
-    let averages = algorithms.map((algorithm) => schedule(readInput(algorithm)).averageTimes);
+    let averages = algorithms.map(
+        (algorithm) => schedule(readInput(algorithm), false).averageTimes
+    );
     let datasets = METRICS.map(([label, color], i) => ({
         label,
         data: averages.map((times) => times[i]),
