@@ -73,6 +73,13 @@
 
                 <div class="actions">
                     <button type="button" id="add-process" class="secondary">+ Add process</button>
+                    <select id="preset" aria-label="Load an example">
+                        <option value="">Load an example…</option>
+                        <option value="mixed">Mixed arrivals and one IO burst</option>
+                        <option value="convoy">Convoy effect: one long job first</option>
+                        <option value="io">CPU and IO bursts</option>
+                        <option value="starve">Long job behind a stream of short ones</option>
+                    </select>
                     <span class="spacer"></span>
                     <button type="button" id="reset" class="ghost">Reset</button>
                     <button

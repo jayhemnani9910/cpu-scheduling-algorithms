@@ -198,13 +198,34 @@ function copyLink() {
     setTimeout(() => (button.textContent = "Copy link"), 2000);
 }
 
-//shown on first load and after Reset, so Calculate gives a useful picture right away
-const EXAMPLE = [
-    { priority: 3, arrival: 0, bursts: [6] },
-    { priority: 1, arrival: 0, bursts: [2] },
-    { priority: 2, arrival: 2, bursts: [3, 2, 1] },
-    { priority: 4, arrival: 4, bursts: [4] },
-];
+//"mixed" is shown on first load and after Reset, so Calculate gives a useful picture right away
+const PRESETS = {
+    mixed: [
+        { priority: 3, arrival: 0, bursts: [6] },
+        { priority: 1, arrival: 0, bursts: [2] },
+        { priority: 2, arrival: 2, bursts: [3, 2, 1] },
+        { priority: 4, arrival: 4, bursts: [4] },
+    ],
+    convoy: [
+        { priority: 2, arrival: 0, bursts: [10] },
+        { priority: 1, arrival: 1, bursts: [1] },
+        { priority: 1, arrival: 1, bursts: [1] },
+        { priority: 1, arrival: 2, bursts: [1] },
+    ],
+    io: [
+        { priority: 1, arrival: 0, bursts: [3, 4, 2] },
+        { priority: 2, arrival: 1, bursts: [2, 2, 3] },
+        { priority: 3, arrival: 2, bursts: [5] },
+    ],
+    starve: [
+        { priority: 3, arrival: 0, bursts: [8] },
+        { priority: 1, arrival: 1, bursts: [2] },
+        { priority: 1, arrival: 3, bursts: [2] },
+        { priority: 2, arrival: 5, bursts: [2] },
+        { priority: 1, arrival: 7, bursts: [2] },
+    ],
+};
+const EXAMPLE = PRESETS.mixed;
 
 function reset() {
     stopTimeLog();
@@ -608,6 +629,12 @@ algoSelect.onchange = syncSettings;
 document.getElementById("add-process").onclick = addProcess;
 document.getElementById("reset").onclick = reset;
 document.getElementById("share").onclick = copyLink;
+document.getElementById("preset").onchange = (event) => {
+    if (event.target.value) {
+        setProcesses(PRESETS[event.target.value]);
+        event.target.value = "";
+    }
+};
 document.getElementById("calculate").onclick = calculate;
 
 if (!loadHash(location.hash)) {
