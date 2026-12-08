@@ -9,7 +9,7 @@ Run from the repo root, in this order, and report each command, its exit code an
 key output line:
 
 1. `npm install --no-audit --no-fund` (only if node_modules is missing)
-2. `npm test` (baseline: 35 passed, 0 failed; more is fine if tests were added)
+2. `npm test` (baseline: 37 passed, 0 failed; more is fine if tests were added)
 3. `npm run lint`
 4. `npm run format:check`
 5. `npx --yes htmlhint index.html`

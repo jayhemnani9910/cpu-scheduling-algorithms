@@ -49,7 +49,7 @@ A non-preemptive process keeps the CPU until its CPU burst ends or it goes to IO
 
 Rules the engine follows:
 
-- Ties go to the lower process ID. In preemptive mode a tie preempts the running process.
+- Ties go to the lower process ID, in preemptive mode too: an equal newcomer takes the CPU only if its ID is lower than the running process.
 - Burst-based algorithms compare the total CPU burst time.
 - Waiting time is turnaround minus CPU time, so time spent in IO counts as waiting.
 - In preemptive mode the next process is chosen before the context switch starts.
@@ -75,7 +75,7 @@ npm install
 npm test
 ```
 
-There are 35 tests. They load `scheduler.js`, the same file the page ships, and check completion, turnaround, waiting and response times, plus the context switch count and the time log in some cases. They cover all 9 algorithms, arrival order, preemption, ties and context switch time. No test uses an IO burst yet, and `script.js` has no unit tests.
+There are 37 tests. They load `scheduler.js`, the same file the page ships, and check completion, turnaround, waiting and response times, plus the context switch count and the time log in some cases. They cover all 9 algorithms, arrival order, preemption, ties and context switch time. No test uses an IO burst yet, and `script.js` has no unit tests.
 
 `npm run lint`, `npm run format:check` and `npx htmlhint index.html` run in CI next to the tests.
 

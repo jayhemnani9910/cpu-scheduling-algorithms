@@ -450,6 +450,29 @@ runTest(
     { timeQuantum: 1, contextSwitch: 0 }
 );
 
+// ---- Preemptive ties ----
+console.log("\n── Preemptive ties ──");
+
+runTest(
+    "SRTF tie: running P1 keeps the CPU from equal P2",
+    [
+        { at: 0, bt: 3 },
+        { at: 1, bt: 2 },
+    ],
+    "srtf",
+    { ct: [3, 5], rt: [0, 2] }
+);
+
+runTest(
+    "SRTF tie: equal newcomer P1 takes the CPU from P2",
+    [
+        { at: 1, bt: 2 },
+        { at: 0, bt: 3 },
+    ],
+    "srtf",
+    { ct: [3, 5], rt: [0, 0] }
+);
+
 // ---- Time log ----
 console.log("\n── Time log ──");
 
