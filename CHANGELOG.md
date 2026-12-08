@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Load an example menu: mixed arrivals, convoy effect, CPU and IO bursts, a long job behind short ones.
 - (design call) Context switches only happen when another process is ready: none into an idle CPU, none after the last process, none for a lone process going to IO. The time log now ends at the last completion.
 - (design call) Waiting time no longer counts time spent in IO. A lone process with bursts 1, 5, 1 now waits 0, not 5.
+- (design call) SJF, SRTF, LJF and LRTF compare the next CPU burst instead of the total CPU time of the process.
 - Copy link button: the URL carries the processes and settings, so a shared link opens the same example.
 - Demo GIF at the top of the README.
 - CHANGELOG.

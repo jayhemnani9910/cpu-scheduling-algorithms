@@ -509,6 +509,39 @@ runTest(
     { ct: [8, 6], wt: [1, 2] }
 );
 
+// ---- Next CPU burst, not total ----
+console.log("\n── Burst algorithms look at the next CPU burst ──");
+
+runTest(
+    "SJF: a 1-unit burst goes first, even with 10 more after IO",
+    [
+        { at: 0, processTime: [1, 3, 10] },
+        { at: 0, bt: 2 },
+    ],
+    "sjf",
+    { ct: [14, 3], rt: [0, 1] }
+);
+
+runTest(
+    "LJF: the 2-unit burst goes first, the 1-unit one waits",
+    [
+        { at: 0, processTime: [1, 3, 10] },
+        { at: 0, bt: 2 },
+    ],
+    "ljf",
+    { ct: [16, 2], rt: [2, 0] }
+);
+
+runTest(
+    "SRTF: back from IO with a short burst, preempts a longer one",
+    [
+        { at: 0, processTime: [1, 1, 1] },
+        { at: 0, bt: 5 },
+    ],
+    "srtf",
+    { ct: [3, 7] }
+);
+
 // ---- Preemptive ties ----
 console.log("\n── Preemptive ties ──");
 

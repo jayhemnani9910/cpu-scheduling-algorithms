@@ -23,7 +23,6 @@ class Input {
 class Utility {
     constructor() {
         this.remainingProcessTime = [];
-        this.remainingBurstTime = [];
         this.remainingTimeRunning = [];
         this.currentProcessIndex = [];
         this.start = [];
@@ -76,7 +75,6 @@ function setAlgorithmNameType(input, algorithm) {
 function setUtility(input, utility) {
     let n = input.processId.length;
     utility.remainingProcessTime = input.processTime.map((row) => row.slice());
-    utility.remainingBurstTime = input.totalBurstTime.slice();
     utility.remainingTimeRunning = new Array(n).fill(0);
     utility.currentProcessIndex = new Array(n).fill(0);
     utility.start = new Array(n).fill(false);
@@ -215,16 +213,19 @@ function CPUScheduler(input, utility, output, priorityPreference = 1, recordLog 
         return (w + s) / s;
     }
 
+    //what is left of the CPU burst the process is on (or will run next)
+    const currentBurst = (id) => utility.remainingProcessTime[id][utility.currentProcessIndex[id]];
+
     function compare(a, b) {
         switch (input.algorithm) {
             case "fcfs":
                 return utility.returnTime[a] - utility.returnTime[b];
             case "sjf":
             case "srtf":
-                return utility.remainingBurstTime[a] - utility.remainingBurstTime[b];
+                return currentBurst(a) - currentBurst(b);
             case "ljf":
             case "lrtf":
-                return utility.remainingBurstTime[b] - utility.remainingBurstTime[a];
+                return currentBurst(b) - currentBurst(a);
             case "pnp":
             case "pp":
                 return priorityPreference * (input.priority[a] - input.priority[b]);
@@ -282,7 +283,6 @@ function CPUScheduler(input, utility, output, priorityPreference = 1, recordLog 
         } else {
             output.schedule.push([found + 1, 1]);
             utility.remainingProcessTime[found][utility.currentProcessIndex[found]]--;
-            utility.remainingBurstTime[found]--;
             let burstDone =
                 utility.remainingProcessTime[found][utility.currentProcessIndex[found]] === 0;
 

@@ -34,7 +34,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 
 - A context switch runs only when a process leaves the CPU and another is ready (RR quantum end, burst end, preemption). `output.contextSwitches` is the real count; the UI shows it as is.
 - Cost grows with total burst time (one step per time unit, one copied time log snapshot per step). The RR chart and the comparison run one schedule per quantum/algorithm, so they pass `recordLog = false` to skip the time log.
-- Ties go to the lower process id; burst-based algorithms compare total remaining CPU time, not the current burst. README documents these rules: change README if you change them.
+- Ties go to the lower process id; burst-based algorithms compare the current/next CPU burst (`currentBurst` in scheduler.js), not total CPU time. README and the page's "How ties and switches are handled" list document these rules: change both if you change them.
 - Open issues #9-#12 are good-first-issues for outside contributors; leave them for contributors.
 
 ## Do not touch
