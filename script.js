@@ -408,8 +408,8 @@ function showTimeLog(output) {
 //---------- comparison charts ----------
 
 function drawChart(card, type, labels, datasets, xLabel) {
-    Chart.defaults.global.defaultFontColor = css("--muted");
-    Chart.defaults.scale.gridLines.color = css("--border");
+    Chart.defaults.color = css("--muted");
+    Chart.defaults.borderColor = css("--border");
     let box = document.createElement("div");
     box.className = "chart-box";
     let canvas = document.createElement("canvas");
@@ -421,8 +421,8 @@ function drawChart(card, type, labels, datasets, xLabel) {
         options: {
             maintainAspectRatio: false,
             scales: {
-                yAxes: [{ ticks: { beginAtZero: true } }],
-                xAxes: [{ scaleLabel: { display: true, labelString: xLabel } }],
+                y: { beginAtZero: true },
+                x: { title: { display: true, text: xLabel } },
             },
         },
     });
