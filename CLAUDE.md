@@ -10,7 +10,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 - `npm run lint` (eslint), `npm run format:check` (prettier), `npx --yes htmlhint index.html`
 - Run: `python3 -m http.server 8000`, open http://localhost:8000
 - Browser smoke: `node ~/.claude/skills/audit/browse.js .` (follows `browse.json`, exit 0 = no console errors; writes `.audit/`, delete it after)
-- CI runs all four checks on node 20; Pages deploys on push to main.
+- CI runs all four checks on Node 24; Pages deploys on push to main.
 
 ## Layout
 
@@ -24,7 +24,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 - 4-space indent, double quotes, prettier enforces it. `let` is common, keep the style.
 - Comments are short lower-case `//` lines explaining the why.
 - Time steps one unit at a time; output.schedule entries are `[id, length]`, id 1-based, -1 idle, -2 context switch.
-- Chart libraries come from CDN (Google Charts, Chart.js 2.x API: `yAxes`, `gridLines`).
+- Chart libraries come from CDN (Google Charts timeline; Chart.js 4: `scales.x`/`scales.y`, `Chart.defaults.color`).
 
 ## Gotchas
 
