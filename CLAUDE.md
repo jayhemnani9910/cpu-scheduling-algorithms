@@ -21,7 +21,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 
 ## Share link
 
-- `#a=<algo>&o=<1|-1>&q=<quantum>&c=<switch>&p=<priority>.<arrival>.<b1-b2-b3>_...` (`linkHash`/`loadHash` in script.js). Every value goes through `clampInput`, so a link can never set what the form would not allow. Keep old links loading if you change the format.
+- `#a=<algo>&o=<1|-1>&q=<quantum>&c=<switch>&p=<priority>.<arrival>.<b1-b2-b3>_...` (`linkHash`/`loadHash` in script.js). Every value goes through `clampInput`, so a link can never set what the form would not allow; `LINK_MAX_PROCESSES` (20) and `LINK_MAX_BURSTS` (9) cap how much a link can load. Keep old links loading if you change the format.
 
 ## Conventions
 
@@ -33,7 +33,7 @@ RR, HRRN) on user-entered processes with CPU/IO bursts. For OS students. Live on
 ## Gotchas
 
 - The engine counts a context switch after the last process; the UI shows `contextSwitches - 1`. Tests assert the raw engine count.
-- Cost grows with total burst time (one step per time unit, deep-copied time log snapshot per step). The RR chart and the comparison run one schedule per quantum/algorithm, so they pass `recordLog = false` to skip the time log.
+- Cost grows with total burst time (one step per time unit, one copied time log snapshot per step). The RR chart and the comparison run one schedule per quantum/algorithm, so they pass `recordLog = false` to skip the time log.
 - Ties go to the lower process id; burst-based algorithms compare total remaining CPU time, not the current burst. README documents these rules: change README if you change them.
 - Open issues #9-#12 are good-first-issues for outside contributors; leave them for contributors.
 
