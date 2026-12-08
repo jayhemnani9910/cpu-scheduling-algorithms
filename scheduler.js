@@ -97,11 +97,13 @@ function reduceSchedule(schedule) {
     return reduced;
 }
 
-//drop snapshots that are identical to the next one
+//drop snapshots that show the same time and lanes as the next one; the player
+//works out moves from the lanes, so `move` alone does not make a new frame
 function reduceTimeLog(timeLog) {
+    const key = (entry) =>
+        JSON.stringify(entry, (name, value) => (name === "move" ? undefined : value));
     return timeLog.filter(
-        (entry, i) =>
-            i === timeLog.length - 1 || JSON.stringify(entry) !== JSON.stringify(timeLog[i + 1])
+        (entry, i) => i === timeLog.length - 1 || key(entry) !== key(timeLog[i + 1])
     );
 }
 
