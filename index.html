@@ -102,8 +102,8 @@
                         </li>
                         <li>Burst-based algorithms compare the total CPU burst time.</li>
                         <li>
-                            Waiting time is turnaround minus CPU time, so time spent in IO counts as
-                            waiting.
+                            Waiting time is time spent in the ready queue: turnaround minus CPU time
+                            minus IO time.
                         </li>
                         <li>
                             In preemptive mode the next process is chosen before the context switch

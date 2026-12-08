@@ -122,7 +122,9 @@ function setOutput(input, output) {
     let n = input.processId.length;
     for (let i = 0; i < n; i++) {
         output.turnAroundTime[i] = output.completionTime[i] - input.arrivalTime[i];
-        output.waitingTime[i] = output.turnAroundTime[i] - input.totalBurstTime[i];
+        //time in IO is not waiting: the process could not have used the CPU then
+        let ioTime = input.processTime[i].reduce((sum, t, j) => (j % 2 === 1 ? sum + t : sum), 0);
+        output.waitingTime[i] = output.turnAroundTime[i] - input.totalBurstTime[i] - ioTime;
     }
     output.schedule = reduceSchedule(output.schedule);
     output.timeLog = reduceTimeLog(output.timeLog);

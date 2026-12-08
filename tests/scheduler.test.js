@@ -490,6 +490,25 @@ runTest(
     { contextSwitch: 2 }
 );
 
+// ---- Waiting time with IO ----
+console.log("\n── Waiting time with IO ──");
+
+runTest("Lone process with IO waits 0", [{ at: 0, processTime: [1, 5, 1] }], "fcfs", {
+    ct: [7],
+    tat: [7],
+    wt: [0],
+});
+
+runTest(
+    "IO overlaps the other process's CPU time",
+    [
+        { at: 0, processTime: [2, 3, 2] },
+        { at: 0, bt: 4 },
+    ],
+    "fcfs",
+    { ct: [8, 6], wt: [1, 2] }
+);
+
 // ---- Preemptive ties ----
 console.log("\n── Preemptive ties ──");
 
