@@ -70,6 +70,12 @@ function runTest(name, processes, algorithm, expected, options = {}) {
             }
         });
     }
+    if (expected.check) {
+        const problem = expected.check(output);
+        if (problem) {
+            errors.push(`  ${problem}`);
+        }
+    }
     const pass = errors.length === 0;
 
     if (pass) {
@@ -442,6 +448,41 @@ runTest(
     "rr",
     { ct: [5, 6], switches: [6] },
     { timeQuantum: 1, contextSwitch: 0 }
+);
+
+// ---- Time log ----
+console.log("\n── Time log ──");
+
+//a process that is never preempted must not show up in Ready once it has started
+const staysRunning = (output) => {
+    const back = output.timeLog.find((entry) => entry.time > 0 && entry.ready.includes(0));
+    return back ? `P1 shown as Ready at t=${back.time}` : null;
+};
+
+runTest("SRTF, lone process stays Running", [{ at: 0, bt: 3 }], "srtf", {
+    ct: [3],
+    check: staysRunning,
+});
+
+runTest("PP, lone process stays Running", [{ at: 0, bt: 3 }], "pp", {
+    ct: [3],
+    check: staysRunning,
+});
+
+runTest(
+    "SRTF, preempted process goes back to Ready",
+    [
+        { at: 0, bt: 5 },
+        { at: 1, bt: 1 },
+    ],
+    "srtf",
+    {
+        ct: [6, 2],
+        check: (output) =>
+            output.timeLog.some((entry) => entry.time === 1 && entry.ready.includes(0))
+                ? null
+                : "P1 never shown as Ready at t=1",
+    }
 );
 
 // ==================== SUMMARY ====================
