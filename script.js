@@ -98,21 +98,149 @@ processBody.onclick = (event) => {
     refreshRows();
 };
 
-//whole numbers only, never below the input's min
-document.getElementById("setup").addEventListener("change", (event) => {
-    let input = event.target;
-    if (input.type !== "number") {
-        return;
-    }
+//whole numbers only, inside the input's min and max
+function clampInput(input) {
     let value = Number(input.value);
     let min = Number(input.min);
-    input.value = Number.isInteger(value) && value >= min ? value : min;
+    let max = input.max === "" ? Infinity : Number(input.max);
+    input.value = Number.isInteger(value) ? Math.min(Math.max(value, min), max) : min;
+}
+
+document.getElementById("setup").addEventListener("change", (event) => {
+    if (event.target.type === "number") {
+        clampInput(event.target);
+    }
 });
+
+//bursts run CPU, IO, CPU, ...; each process starts with one CPU burst
+function setProcesses(processes) {
+    processBody.innerHTML = "";
+    processes.forEach(({ priority, arrival, bursts }) => {
+        addProcess();
+        let row = processBody.rows[processBody.rows.length - 1];
+        let burstBox = row.querySelector(".bursts");
+        for (let i = 1; i < bursts.length; i += 2) {
+            burstBox.insertAdjacentHTML("beforeend", burstHTML("IO") + burstHTML("CPU"));
+        }
+        let inputs = row.querySelectorAll("input");
+        [priority, arrival, ...bursts].forEach((value, i) => {
+            inputs[i].value = value;
+            clampInput(inputs[i]);
+        });
+    });
+    refreshRows();
+}
+
+//---------- share link ----------
+
+//#a=rr&o=1&q=2&c=1&p=3.0.6_1.0.2_2.2.3-2-1 (p: priority.arrival.bursts per process)
+function linkHash() {
+    let processes = [...processBody.rows].map((row) => {
+        let [priority, arrival, ...bursts] = [...row.querySelectorAll("input")].map(
+            (el) => el.value
+        );
+        return [priority, arrival, bursts.join("-")].join(".");
+    });
+    let params = new URLSearchParams({
+        a: algoSelect.value,
+        o: priorityOrder.value,
+        q: timeQuantum.value,
+        c: contextSwitch.value,
+        p: processes.join("_"),
+    });
+    return "#" + params.toString();
+}
+
+//returns false when the hash holds no processes, so the caller keeps the example
+//a link must not load more than a page could sensibly run
+const LINK_MAX_PROCESSES = 20;
+const LINK_MAX_BURSTS = 9;
+
+function loadHash(hash) {
+    let params = new URLSearchParams(hash.slice(1));
+    let processes = (params.get("p") || "")
+        .split("_")
+        .filter(Boolean)
+        .slice(0, LINK_MAX_PROCESSES)
+        .map((text) => {
+            let [priority, arrival, bursts = ""] = text.split(".");
+            bursts = bursts.split("-").slice(0, LINK_MAX_BURSTS);
+            //bursts alternate CPU, IO, CPU, so a whole process needs an odd count
+            if (bursts.length % 2 === 0) {
+                bursts.pop();
+            }
+            return { priority, arrival, bursts };
+        });
+    if (processes.length === 0) {
+        return false;
+    }
+    if (Object.hasOwn(ALGORITHM_NAMES, params.get("a"))) {
+        algoSelect.value = params.get("a");
+    }
+    if (["1", "-1"].includes(params.get("o"))) {
+        priorityOrder.value = params.get("o");
+    }
+    [
+        [timeQuantum, "q"],
+        [contextSwitch, "c"],
+    ].forEach(([input, key]) => {
+        if (params.has(key)) {
+            input.value = params.get(key);
+            clampInput(input);
+        }
+    });
+    setProcesses(processes);
+    return true;
+}
+
+function copyLink() {
+    let button = document.getElementById("share");
+    history.replaceState(null, "", linkHash());
+    let inAddressBar = () => (button.textContent = "Link is in the address bar");
+    //no clipboard API on plain http pages other than localhost
+    if (navigator.clipboard) {
+        navigator.clipboard
+            .writeText(location.href)
+            .then(() => (button.textContent = "Link copied"), inAddressBar);
+    } else {
+        inAddressBar();
+    }
+    setTimeout(() => (button.textContent = "Copy link"), 2000);
+}
+
+//"mixed" is shown on first load and after Reset, so Calculate gives a useful picture right away
+const PRESETS = {
+    mixed: [
+        { priority: 3, arrival: 0, bursts: [6] },
+        { priority: 1, arrival: 0, bursts: [2] },
+        { priority: 2, arrival: 2, bursts: [3, 2, 1] },
+        { priority: 4, arrival: 4, bursts: [4] },
+    ],
+    convoy: [
+        { priority: 2, arrival: 0, bursts: [10] },
+        { priority: 1, arrival: 1, bursts: [1] },
+        { priority: 1, arrival: 1, bursts: [1] },
+        { priority: 1, arrival: 2, bursts: [1] },
+    ],
+    io: [
+        { priority: 1, arrival: 0, bursts: [3, 4, 2] },
+        { priority: 2, arrival: 1, bursts: [2, 2, 3] },
+        { priority: 3, arrival: 2, bursts: [5] },
+    ],
+    starve: [
+        { priority: 3, arrival: 0, bursts: [8] },
+        { priority: 1, arrival: 1, bursts: [2] },
+        { priority: 1, arrival: 3, bursts: [2] },
+        { priority: 2, arrival: 5, bursts: [2] },
+        { priority: 1, arrival: 7, bursts: [2] },
+    ],
+};
+const EXAMPLE = PRESETS.mixed;
 
 function reset() {
     stopTimeLog();
-    processBody.innerHTML = "";
-    addProcess();
+    history.replaceState(null, "", location.pathname + location.search);
+    setProcesses(EXAMPLE);
     algoSelect.value = "fcfs";
     priorityOrder.value = "1";
     timeQuantum.value = 1;
@@ -143,11 +271,11 @@ function readInput(algorithm = algoSelect.value) {
     return input;
 }
 
-function schedule(input) {
+function schedule(input, recordLog = true) {
     let utility = new Utility();
     let output = new Output();
     setUtility(input, utility);
-    CPUScheduler(input, utility, output, Number(priorityOrder.value));
+    CPUScheduler(input, utility, output, Number(priorityOrder.value), recordLog);
     setOutput(input, output);
     return output;
 }
@@ -188,9 +316,6 @@ function showSummary(input, output) {
     );
 }
 
-//google timelines take dates, so time t becomes t seconds past midnight
-const toDate = (t) => new Date(0, 0, 0, 0, 0, t);
-
 //the same process gets the same colour in both timelines, id is 1-based
 const PROCESS_COLORS = [
     "#3366CC",
@@ -206,28 +331,6 @@ const PROCESS_COLORS = [
 ];
 const processColor = (id) => PROCESS_COLORS[(id - 1) % PROCESS_COLORS.length];
 
-function drawTimeline(card, columns, rows, rowCount, end, { timeline, ...options }) {
-    let scroll = document.createElement("div");
-    scroll.className = "chart-scroll";
-    let container = document.createElement("div");
-    scroll.appendChild(container);
-    card.appendChild(scroll);
-
-    google.charts.load("current", { packages: ["timeline"] });
-    google.charts.setOnLoadCallback(() => {
-        let data = new google.visualization.DataTable();
-        columns.forEach((column) => data.addColumn(column));
-        data.addRows(rows);
-        new google.visualization.Timeline(container).draw(data, {
-            width: end >= 20 ? 0.05 * end * screen.availWidth : "100%",
-            height: rowCount * 41 + 50,
-            backgroundColor: css("--surface"),
-            timeline: { rowLabelStyle: { color: css("--text") }, ...timeline },
-            ...options,
-        });
-    });
-}
-
 //walk the schedule and hand each entry its start and end time
 function withTimes(schedule) {
     let time = 0;
@@ -238,50 +341,97 @@ function withTimes(schedule) {
     });
 }
 
+const percent = (t, end) => (t / end) * 100 + "%";
+
+//at most about 20 ticks: every 1, 2, 5, 10, 20, 50... units
+const MIN_UNIT_PX = 8;
+
+//every 1, 2, 5, 10, 20, 50... units, so ticks sit at least ~40 px apart
+function tickStep(unitPx) {
+    for (let step = 1; ; step *= 10) {
+        for (let size of [step, 2 * step, 5 * step]) {
+            if (size * unitPx >= 40) {
+                return size;
+            }
+        }
+    }
+}
+
+//rows of bars on a shared time axis; hover a bar for its exact start and end
+function drawTimeline(card, rows, end) {
+    let unitPx = Math.max(MIN_UNIT_PX, card.clientWidth / end);
+    let step = tickStep(unitPx);
+    let ticks = [];
+    for (let t = 0; t <= end; t += step) {
+        ticks.push(t);
+    }
+    let showLabels = rows.some(({ label }) => label);
+    let rowHTML = rows
+        .map(
+            ({ label, bars }) => `<div class="tl-row">
+                ${showLabels ? `<span class="tl-label">${label}</span>` : ""}
+                <div class="tl-track">${bars
+                    .map(
+                        ({ start, end: stop, text, color, light }) =>
+                            `<div class="tl-bar${light ? " light" : ""}" style="left: ${percent(start, end)}; width: ${percent(stop - start, end)}; background: ${color}" title="${text}: ${start} to ${stop}">${text}</div>`
+                    )
+                    .join("")}</div>
+            </div>`
+        )
+        .join("");
+    let axis = ticks
+        .map((t) => `<span class="tl-tick" style="left: ${percent(t, end)}">${t}</span>`)
+        .join("");
+    card.insertAdjacentHTML(
+        "beforeend",
+        `<div class="chart-scroll"><div class="tl${showLabels ? " labelled" : ""}" style="min-width: ${end * MIN_UNIT_PX}px">
+            ${rowHTML}
+            <div class="tl-row"><span class="tl-label"></span><div class="tl-axis">${axis}</div></div>
+        </div></div>`
+    );
+}
+
 function showGanttChart(output) {
     let card = section("Gantt chart", "CS is a context switch, Idle means no process was ready.");
-    let entries = withTimes(output.schedule);
-    let rows = entries
-        .filter(({ start, end }) => end > start)
-        .map(({ id, start, end }) => {
-            let [label, color] =
-                id === -2
-                    ? ["CS", css("--switch")]
-                    : id === -1
-                      ? ["Idle", css("--idle")]
-                      : ["P" + id, processColor(id)];
-            return ["Time", label, color, toDate(start), toDate(end)];
-        });
-    let columns = [
-        { type: "string", id: "Gantt Chart" },
-        { type: "string", id: "Process" },
-        { type: "string", id: "style", role: "style" },
-        { type: "date", id: "Start" },
-        { type: "date", id: "End" },
-    ];
+    let entries = withTimes(output.schedule).filter(({ start, end }) => end > start);
+    let bars = entries.map(({ id, start, end }) =>
+        id === -2
+            ? { start, end, text: "CS", color: "var(--switch)" }
+            : id === -1
+              ? { start, end, text: "Idle", color: "var(--idle)", light: true }
+              : { start, end, text: "P" + id, color: processColor(id) }
+    );
     let end = entries.length ? entries[entries.length - 1].end : 0;
-    drawTimeline(card, columns, rows, 1, end, {
-        timeline: { showRowLabels: false },
-        avoidOverlappingGridLines: false,
-    });
+    drawTimeline(card, [{ label: "", bars }], end);
 }
 
 function showTimelineChart(input, output) {
-    let card = section("Timeline", "When each process held the CPU.");
+    let card = section("Timeline", "When each process held the CPU, and when it was in IO.");
     let entries = withTimes(output.schedule);
-    let rows = entries
-        .filter(({ id }) => id > 0)
-        .sort((a, b) => a.id - b.id)
-        .map(({ id, start, end }) => ["P" + id, toDate(start), toDate(end)]);
-    let columns = [
-        { type: "string", id: "Process" },
-        { type: "date", id: "Start" },
-        { type: "date", id: "End" },
-    ];
+    let rows = input.processId.map((i) => ({
+        label: "P" + (i + 1),
+        bars: entries
+            .filter(({ id }) => id === i + 1)
+            .map(({ start, end }) => ({
+                start,
+                end,
+                text: "P" + (i + 1),
+                color: processColor(i + 1),
+            }))
+            .concat(
+                output.ioTimes
+                    .filter(([id]) => id === i + 1)
+                    .map(([, start, end]) => ({
+                        start,
+                        end,
+                        text: "IO",
+                        color: "var(--io)",
+                        light: true,
+                    }))
+            ),
+    }));
     let end = entries.length ? entries[entries.length - 1].end : 0;
-    drawTimeline(card, columns, rows, input.processId.length, end, {
-        colors: input.processId.map((i) => processColor(i + 1)),
-    });
+    drawTimeline(card, rows, end);
 }
 
 function showFinalTable(input, output) {
@@ -408,8 +558,16 @@ function showTimeLog(output) {
 //---------- comparison charts ----------
 
 function drawChart(card, type, labels, datasets, xLabel) {
-    Chart.defaults.global.defaultFontColor = css("--muted");
-    Chart.defaults.scale.gridLines.color = css("--border");
+    //Chart.js comes from a CDN; without it, say so and keep the rest of the results
+    if (typeof Chart === "undefined") {
+        card.insertAdjacentHTML(
+            "beforeend",
+            `<p class="subtitle">This chart needs Chart.js, which did not load. Check your internet connection.</p>`
+        );
+        return;
+    }
+    Chart.defaults.color = css("--muted");
+    Chart.defaults.borderColor = css("--border");
     let box = document.createElement("div");
     box.className = "chart-box";
     let canvas = document.createElement("canvas");
@@ -421,8 +579,8 @@ function drawChart(card, type, labels, datasets, xLabel) {
         options: {
             maintainAspectRatio: false,
             scales: {
-                yAxes: [{ ticks: { beginAtZero: true } }],
-                xAxes: [{ scaleLabel: { display: true, labelString: xLabel } }],
+                y: { beginAtZero: true },
+                x: { title: { display: true, text: xLabel } },
             },
         },
     });
@@ -441,7 +599,7 @@ function showRoundRobinChart(input) {
     for (let quantum = 1; quantum <= longestBurst; quantum++) {
         let rrInput = readInput("rr");
         rrInput.timeQuantum = quantum;
-        let output = schedule(rrInput);
+        let output = schedule(rrInput, false);
         quanta.push(quantum);
         output.averageTimes.forEach((value, i) => series[i].push(value));
         series[4].push(Math.max(0, output.contextSwitches - 1));
@@ -462,7 +620,9 @@ function showAlgorithmChart() {
         "Average times for the same processes under every algorithm. Lower is better."
     );
     let algorithms = Object.keys(ALGORITHM_NAMES);
-    let averages = algorithms.map((algorithm) => schedule(readInput(algorithm)).averageTimes);
+    let averages = algorithms.map(
+        (algorithm) => schedule(readInput(algorithm), false).averageTimes
+    );
     let datasets = METRICS.map(([label, color], i) => ({
         label,
         data: averages.map((times) => times[i]),
@@ -493,7 +653,25 @@ function calculate() {
 algoSelect.onchange = syncSettings;
 document.getElementById("add-process").onclick = addProcess;
 document.getElementById("reset").onclick = reset;
+document.getElementById("share").onclick = copyLink;
+document.getElementById("preset").onchange = (event) => {
+    if (event.target.value) {
+        setProcesses(PRESETS[event.target.value]);
+        event.target.value = "";
+    }
+};
 document.getElementById("calculate").onclick = calculate;
 
-addProcess();
+if (!loadHash(location.hash)) {
+    setProcesses(EXAMPLE);
+}
 syncSettings();
+
+//a second shared link opened in the same tab only changes the hash
+window.addEventListener("hashchange", () => {
+    if (loadHash(location.hash)) {
+        stopTimeLog();
+        syncSettings();
+        outputDiv.innerHTML = emptyState;
+    }
+});

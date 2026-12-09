@@ -40,6 +40,7 @@ class Output {
         this.schedule = [];
         this.timeLog = [];
         this.contextSwitches = 0;
+        this.ioTimes = []; //[id, start, end], id 1-based like the schedule
         this.averageTimes = []; //ct,tat,wt,rt
     }
 }
@@ -97,11 +98,13 @@ function reduceSchedule(schedule) {
     return reduced;
 }
 
-//drop snapshots that are identical to the next one
+//drop snapshots that show the same time and lanes as the next one; the player
+//works out moves from the lanes, so `move` alone does not make a new frame
 function reduceTimeLog(timeLog) {
+    const key = ({ time, remain, ready, running, block, terminate }) =>
+        [time, remain, ready, running, block, terminate].join("|");
     return timeLog.filter(
-        (entry, i) =>
-            i === timeLog.length - 1 || JSON.stringify(entry) !== JSON.stringify(timeLog[i + 1])
+        (entry, i) => i === timeLog.length - 1 || key(entry) !== key(timeLog[i + 1])
     );
 }
 
@@ -126,7 +129,8 @@ function setOutput(input, output) {
     output.averageTimes = outputAverageTimes(output, n);
 }
 
-function CPUScheduler(input, utility, output, priorityPreference = 1) {
+//recordLog false skips the time log, for callers that only need the numbers
+function CPUScheduler(input, utility, output, priorityPreference = 1, recordLog = true) {
     let log = new TimeLog();
     log.remain = input.processId.slice();
 
@@ -141,7 +145,18 @@ function CPUScheduler(input, utility, output, priorityPreference = 1) {
     }
 
     function snapshot() {
-        output.timeLog.push(JSON.parse(JSON.stringify(log)));
+        if (recordLog) {
+            //a plain copy: much faster than a JSON round trip, and this runs every tick
+            output.timeLog.push({
+                time: log.time,
+                remain: log.remain.slice(),
+                ready: log.ready.slice(),
+                running: log.running.slice(),
+                block: log.block.slice(),
+                terminate: log.terminate.slice(),
+                move: log.move.slice(),
+            });
+        }
         log.move = [];
     }
 
@@ -184,6 +199,7 @@ function CPUScheduler(input, utility, output, priorityPreference = 1) {
         } else {
             utility.returnTime[id] =
                 log.time + input.processTime[id][utility.currentProcessIndex[id]];
+            output.ioTimes.push([id + 1, log.time, utility.returnTime[id]]);
             utility.currentProcessIndex[id]++;
             moveElement(id, log.running, log.block);
             log.move.push(4);
@@ -219,10 +235,22 @@ function CPUScheduler(input, utility, output, priorityPreference = 1) {
     const isPreemptive = input.algorithmType === "preemptive";
     snapshot();
     log.time++;
-    let lastFound = -1;
     while (utility.done.includes(false)) {
         updateReadyQueue();
+        //ties go to the lower process id
+        const pick = (ids) => [...ids].sort((a, b) => compare(a, b) || a - b)[0];
         let found = -1;
+        let preempted = false;
+        //preemptive: the running process only leaves the CPU when a better one is ready
+        if (isPreemptive && log.running.length === 1) {
+            let current = log.running[0];
+            if (pick(log.ready.concat(current)) !== current) {
+                moveElement(current, log.running, log.ready);
+                log.move.push(3);
+                snapshot();
+                preempted = true;
+            }
+        }
         if (log.running.length === 1) {
             found = log.running[0];
         } else if (log.ready.length > 0) {
@@ -233,9 +261,8 @@ function CPUScheduler(input, utility, output, priorityPreference = 1) {
                     input.timeQuantum
                 );
             } else {
-                //ties go to the lower process id
-                found = [...log.ready].sort((a, b) => compare(a, b) || a - b)[0];
-                if (isPreemptive && lastFound >= 0 && found !== lastFound) {
+                found = pick(log.ready);
+                if (preempted) {
                     contextSwitch();
                 }
             }
@@ -250,7 +277,6 @@ function CPUScheduler(input, utility, output, priorityPreference = 1) {
         log.time++;
         if (found === -1) {
             output.schedule.push([-1, 1]);
-            lastFound = -1;
         } else {
             output.schedule.push([found + 1, 1]);
             utility.remainingProcessTime[found][utility.currentProcessIndex[found]]--;
@@ -278,12 +304,6 @@ function CPUScheduler(input, utility, output, priorityPreference = 1) {
             } else if (burstDone) {
                 endBurst(found);
                 contextSwitch();
-                lastFound = -1;
-            } else if (isPreemptive) {
-                moveElement(found, log.running, log.ready);
-                log.move.push(3);
-                snapshot();
-                lastFound = found;
             }
         }
         snapshot();

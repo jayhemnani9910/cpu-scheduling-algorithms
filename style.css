@@ -11,6 +11,7 @@
     --moved: #f6b93b;
     --idle: #c9ced6;
     --switch: #8a94a3;
+    --io: repeating-linear-gradient(45deg, #e3e7ee 0 6px, #cfd5de 6px 12px);
     --radius: 10px;
     --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 8%);
     color-scheme: light;
@@ -30,6 +31,7 @@
         --moved: #d9a334;
         --idle: #3a4150;
         --switch: #6b7484;
+        --io: repeating-linear-gradient(45deg, #2a303c 0 6px, #343b49 6px 12px);
         --shadow: none;
         color-scheme: dark;
     }
@@ -371,6 +373,71 @@ th small {
     overflow-x: auto;
 }
 
+/* side padding keeps the first and last tick label inside the scroll box */
+.tl {
+    padding: 4px 12px 8px;
+}
+
+.tl-row {
+    display: flex;
+    align-items: center;
+}
+
+.tl-label {
+    flex: 0 0 auto;
+    color: var(--text);
+    font-size: 0.85rem;
+}
+
+.tl.labelled .tl-label {
+    width: 3rem;
+}
+
+.tl-track,
+.tl-axis {
+    position: relative;
+    flex: 1;
+}
+
+.tl-track {
+    height: 34px;
+    margin: 3px 0;
+    background: var(--surface-2);
+    border-radius: 4px;
+}
+
+.tl-bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-right: 1px solid var(--surface);
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tl-bar.light {
+    color: var(--text);
+}
+
+.tl-axis {
+    height: 1.4rem;
+    border-top: 1px solid var(--border);
+}
+
+.tl-tick {
+    position: absolute;
+    top: 2px;
+    transform: translateX(-50%);
+    color: var(--muted);
+    font-size: 0.75rem;
+}
+
 .chart-box {
     position: relative;
     height: 360px;
@@ -447,9 +514,4 @@ th small {
     margin: 12px 0 0;
     color: var(--muted);
     font-size: 0.9rem;
-}
-
-/* google timelines draw their axis numbers in black, whatever the theme */
-.chart-scroll svg text[fill="#000000"] {
-    fill: var(--muted);
 }

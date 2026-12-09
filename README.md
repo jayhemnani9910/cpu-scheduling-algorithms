@@ -17,14 +17,15 @@ Then open http://localhost:8000. Or use the live page: https://jayhemnani9910.gi
 
 1. Pick an algorithm. Set the time quantum for Round Robin, or the priority order for the priority algorithms.
 2. Set a context switch time if you want one. It defaults to 0.
-3. Add processes. Each one has an arrival time and a list of bursts: CPU, then IO, then CPU, and so on. Use `+ IO` to add an IO burst and a CPU burst.
+3. Edit the 4-process example the page starts with, pick another from Load an example, or add your own processes. Each one has an arrival time and a list of bursts: CPU, then IO, then CPU, and so on. Use `+ IO` to add an IO burst and a CPU burst.
 4. Press Calculate.
+5. Press Copy link to share these exact processes and settings. The link carries them in the URL after `#`.
 
 You get:
 
 - Averages for turnaround, waiting, response and completion time, plus CPU utilization and throughput.
 - A Gantt chart, with context switches (CS) and idle time marked.
-- A timeline of when each process held the CPU.
+- A timeline of when each process held the CPU and when it was in IO.
 - A table of per-process times.
 - A time log you can play or step through. It shows each process moving between Not arrived, Ready, Running, Blocked (IO) and Done.
 - Round Robin averages for every time quantum up to the longest CPU burst.
@@ -48,7 +49,7 @@ A non-preemptive process keeps the CPU until its CPU burst ends or it goes to IO
 
 Rules the engine follows:
 
-- Ties go to the lower process ID. In preemptive mode a tie preempts the running process.
+- Ties go to the lower process ID, in preemptive mode too: an equal newcomer takes the CPU only if its ID is lower than the running process.
 - Burst-based algorithms compare the total CPU burst time.
 - Waiting time is turnaround minus CPU time, so time spent in IO counts as waiting.
 - In preemptive mode the next process is chosen before the context switch starts.
@@ -56,7 +57,7 @@ Rules the engine follows:
 
 ## How it works
 
-It's a static page with no build step. `scheduler.js` is the engine: all 9 algorithms and the state machine, with no DOM code. It steps time one unit at a time and records the schedule and a time log. `script.js` reads the form, runs the engine, and draws the results with Google Charts (Gantt and timeline) and Chart.js (the comparison charts). Both chart libraries load from a CDN.
+It's a static page with no build step. `scheduler.js` is the engine: all 9 algorithms and the state machine, with no DOM code. It steps time one unit at a time and records the schedule and a time log. `script.js` reads the form, runs the engine, and draws the Gantt chart and timeline as plain HTML and CSS, and the comparison charts with Chart.js, which loads from a CDN.
 
 | File                      | Purpose                                                   |
 | ------------------------- | --------------------------------------------------------- |
@@ -74,7 +75,7 @@ npm install
 npm test
 ```
 
-There are 23 tests. They load `scheduler.js`, the same file the page ships, and check completion, turnaround, waiting and response times, plus the context switch count in some cases. They cover all 9 algorithms, arrival order, preemption, ties and context switch time. No test uses an IO burst yet, and `script.js` has no unit tests.
+The tests load `scheduler.js`, the same file the page ships, and check completion, turnaround, waiting and response times, plus the context switch count and the time log in some cases. They cover all 9 algorithms, arrival order, preemption, ties and context switch time. A few tests use IO bursts; `script.js` has no unit tests.
 
 `npm run lint`, `npm run format:check` and `npx htmlhint index.html` run in CI next to the tests.
 

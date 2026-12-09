@@ -70,6 +70,12 @@ function runTest(name, processes, algorithm, expected, options = {}) {
             }
         });
     }
+    if (expected.check) {
+        const problem = expected.check(output);
+        if (problem) {
+            errors.push(`  ${problem}`);
+        }
+    }
     const pass = errors.length === 0;
 
     if (pass) {
@@ -443,6 +449,114 @@ runTest(
     { ct: [5, 6], switches: [6] },
     { timeQuantum: 1, contextSwitch: 0 }
 );
+
+// ---- Preemptive ties ----
+console.log("\n── Preemptive ties ──");
+
+runTest(
+    "SRTF tie: running P1 keeps the CPU from equal P2",
+    [
+        { at: 0, bt: 3 },
+        { at: 1, bt: 2 },
+    ],
+    "srtf",
+    { ct: [3, 5], rt: [0, 2] }
+);
+
+runTest(
+    "SRTF tie: equal newcomer P1 takes the CPU from P2",
+    [
+        { at: 1, bt: 2 },
+        { at: 0, bt: 3 },
+    ],
+    "srtf",
+    { ct: [3, 5], rt: [0, 0] }
+);
+
+// ---- IO intervals ----
+console.log("\n── IO intervals ──");
+
+runTest(
+    "IO is recorded with its start and end",
+    [
+        { at: 0, processTime: [2, 3, 2] },
+        { at: 0, bt: 4 },
+    ],
+    "fcfs",
+    {
+        ct: [8, 6],
+        check: (output) =>
+            JSON.stringify(output.ioTimes) === "[[1,2,5]]"
+                ? null
+                : `ioTimes ${JSON.stringify(output.ioTimes)}, expected [[1,2,5]]`,
+    }
+);
+
+// ---- Time log ----
+console.log("\n── Time log ──");
+
+//a process that is never preempted must not show up in Ready once it has started
+const staysRunning = (output) => {
+    const back = output.timeLog.find((entry) => entry.time > 0 && entry.ready.includes(0));
+    return back ? `P1 shown as Ready at t=${back.time}` : null;
+};
+
+runTest("SRTF, lone process stays Running", [{ at: 0, bt: 3 }], "srtf", {
+    ct: [3],
+    check: staysRunning,
+});
+
+runTest("PP, lone process stays Running", [{ at: 0, bt: 3 }], "pp", {
+    ct: [3],
+    check: staysRunning,
+});
+
+runTest(
+    "SRTF, preempted process goes back to Ready",
+    [
+        { at: 0, bt: 5 },
+        { at: 1, bt: 1 },
+    ],
+    "srtf",
+    {
+        ct: [6, 2],
+        check: (output) =>
+            output.timeLog.some((entry) => entry.time === 1 && entry.ready.includes(0))
+                ? null
+                : "P1 never shown as Ready at t=1",
+    }
+);
+
+// ---- Numbers without the time log ----
+console.log("\n── Without the time log ──");
+
+for (const algorithm of ["fcfs", "sjf", "srtf", "ljf", "lrtf", "pnp", "pp", "rr", "hrrn"]) {
+    totalTests++;
+    const processes = [
+        { at: 0, processTime: [3, 2, 2] },
+        { at: 1, bt: 4 },
+        { at: 2, processTime: [1, 1, 3] },
+    ];
+    const results = [true, false].map((recordLog) => {
+        const input = createInput(processes, algorithm, { timeQuantum: 2, contextSwitch: 1 });
+        const utility = new Utility();
+        setUtility(input, utility);
+        const output = new Output();
+        CPUScheduler(input, utility, output, 1, recordLog);
+        setOutput(input, output);
+        return output;
+    });
+    const numbers = ({ schedule, completionTime, responseTime, averageTimes, contextSwitches }) =>
+        JSON.stringify([schedule, completionTime, responseTime, averageTimes, contextSwitches]);
+    const name = `${algorithm.toUpperCase()}: same numbers, no time log kept`;
+    if (numbers(results[0]) === numbers(results[1]) && results[1].timeLog.length === 0) {
+        passedTests++;
+        console.log(`  ✅ ${name}`);
+    } else {
+        failedTests++;
+        console.log(`  ❌ ${name}`);
+    }
+}
 
 // ==================== SUMMARY ====================
 

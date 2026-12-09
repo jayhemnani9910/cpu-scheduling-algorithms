@@ -19,6 +19,6 @@ You can expect an initial response within 7 days.
 This project is a static client-side visualization. The primary risks are:
 
 - XSS via untrusted input to the scheduling form
-- Supply-chain risk from CDN-loaded dependencies (Google Charts, Chart.js)
+- Supply-chain risk from CDN-loaded dependencies (Chart.js)
 
 Reports about either are welcome.

@@ -7,6 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The timeline shows IO bursts as hatched bars.
+- Load an example menu: mixed arrivals, convoy effect, CPU and IO bursts, a long job behind short ones.
+- Copy link button: the URL carries the processes and settings, so a shared link opens the same example.
 - Demo GIF at the top of the README.
 - CHANGELOG.
 
@@ -15,6 +18,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - README rewritten: usage, algorithm table, tie rules, what the tests cover.
 - CONTRIBUTING lists the CI checks, PR rules and what to put in a bug report.
 - `.gitignore` ignores every `.env*` file except `.env.example`.
+- Gantt chart and timeline are drawn in plain HTML and CSS. Google Charts is gone, and its axis no longer wraps to 0 after 59.
+- Comparison charts use Chart.js 4.6.3.
+- The time log keeps a preemptive process in Running until something better is ready.
+- The page starts with a 4-process example (also what Reset goes back to), so Calculate shows something useful right away.
+- The RR sweep and the algorithm comparison skip the time log, so big bursts are much faster.
 
 ## 2026-10-07
 
