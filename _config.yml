@@ -1,0 +1,11 @@
+# Keep repo files that are not part of the app off GitHub Pages.
+exclude:
+    - CLAUDE.md
+    - CHANGELOG.md
+    - browse.json
+    - eslint.config.js
+    - package.json
+    - package-lock.json
+    - node_modules
+    - graphify-out
+    - tests
