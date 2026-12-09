@@ -21,6 +21,8 @@ Then open http://localhost:8000. Or use the live page: https://jayhemnani9910.gi
 4. Press Calculate.
 5. Press Copy link to share these exact processes and settings. The link carries them in the URL after `#`.
 
+Limits, so one Calculate takes at most about a second: up to 20 processes, 5 CPU bursts each, bursts 1 to 100, arrival 0 to 999, time quantum 1 to 100, context switch 0 to 10.
+
 You get:
 
 - Averages for turnaround, waiting, response and completion time, plus CPU utilization and throughput.
@@ -50,10 +52,10 @@ A non-preemptive process keeps the CPU until its CPU burst ends or it goes to IO
 Rules the engine follows:
 
 - Ties go to the lower process ID, in preemptive mode too: an equal newcomer takes the CPU only if its ID is lower than the running process.
-- Burst-based algorithms compare the total CPU burst time.
-- Waiting time is turnaround minus CPU time, so time spent in IO counts as waiting.
+- SJF, SRTF, LJF and LRTF compare the CPU burst a process is on or will run next, not its total CPU time. SRTF and LRTF use what is left of that burst. HRRN still uses total CPU time and the time since arrival.
+- Waiting time is time spent in the ready queue: turnaround minus CPU time minus IO time.
 - In preemptive mode the next process is chosen before the context switch starts.
-- No context switch is counted at the very start or the end.
+- A context switch happens only when a process leaves the CPU and another one is ready to take it. So there is none at the start, none at the end, none into an idle CPU, and none when a lone process goes to IO and comes back. The next process is picked when the switch ends, so a process that returns from IO during the switch can still win the CPU back.
 
 ## How it works
 

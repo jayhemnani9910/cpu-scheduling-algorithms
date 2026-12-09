@@ -23,6 +23,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The time log keeps a preemptive process in Running until something better is ready.
 - The page starts with a 4-process example (also what Reset goes back to), so Calculate shows something useful right away.
 - The RR sweep and the algorithm comparison skip the time log, so big bursts are much faster.
+- Context switches only happen when another process is ready: none into an idle CPU, none after the last process, none for a lone process going to IO. The time log now ends at the last completion.
+- Waiting time no longer counts time spent in IO. A lone process with bursts 1, 5, 1 now waits 0, not 5.
+- SJF, SRTF, LJF and LRTF compare the next CPU burst instead of the total CPU time of the process.
+- Input limits: 20 processes, 5 CPU bursts each, bursts up to 100, arrival up to 999, quantum up to 100, switch time up to 10. Before, a burst of 1000 froze the page for seconds. Links are clamped the same way.
 
 ## 2026-10-07
 

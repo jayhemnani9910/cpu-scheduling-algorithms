@@ -446,8 +446,100 @@ runTest(
         { at: 0, bt: 3 },
     ],
     "rr",
-    { ct: [5, 6], switches: [6] },
+    { ct: [5, 6], switches: [5] },
     { timeQuantum: 1, contextSwitch: 0 }
+);
+
+// ---- When a context switch happens ----
+console.log("\n── When a context switch happens ──");
+
+runTest(
+    "Lone process going to IO: no switch, IO is not delayed",
+    [{ at: 0, processTime: [2, 1, 2] }],
+    "fcfs",
+    { ct: [5], switches: [0] },
+    { contextSwitch: 5 }
+);
+
+runTest(
+    "Gap between processes: no switch into an idle CPU",
+    [
+        { at: 0, bt: 2 },
+        { at: 10, bt: 2 },
+    ],
+    "fcfs",
+    { ct: [2, 12], switches: [0] },
+    { contextSwitch: 1 }
+);
+
+runTest(
+    "Time log ends at the last completion",
+    [
+        { at: 0, bt: 3 },
+        { at: 0, bt: 2 },
+    ],
+    "fcfs",
+    {
+        ct: [3, 7],
+        switches: [1],
+        check: (output) => {
+            const last = output.timeLog[output.timeLog.length - 1].time;
+            return last === 7 ? null : `time log ends at t=${last}, expected 7`;
+        },
+    },
+    { contextSwitch: 2 }
+);
+
+// ---- Waiting time with IO ----
+console.log("\n── Waiting time with IO ──");
+
+runTest("Lone process with IO waits 0", [{ at: 0, processTime: [1, 5, 1] }], "fcfs", {
+    ct: [7],
+    tat: [7],
+    wt: [0],
+});
+
+runTest(
+    "IO overlaps the other process's CPU time",
+    [
+        { at: 0, processTime: [2, 3, 2] },
+        { at: 0, bt: 4 },
+    ],
+    "fcfs",
+    { ct: [8, 6], wt: [1, 2] }
+);
+
+// ---- Next CPU burst, not total ----
+console.log("\n── Burst algorithms look at the next CPU burst ──");
+
+runTest(
+    "SJF: a 1-unit burst goes first, even with 10 more after IO",
+    [
+        { at: 0, processTime: [1, 3, 10] },
+        { at: 0, bt: 2 },
+    ],
+    "sjf",
+    { ct: [14, 3], rt: [0, 1] }
+);
+
+runTest(
+    "LJF: the 2-unit burst goes first, the 1-unit one waits",
+    [
+        { at: 0, processTime: [1, 3, 10] },
+        { at: 0, bt: 2 },
+    ],
+    "ljf",
+    { ct: [16, 2], rt: [2, 0] }
+);
+
+runTest(
+    "SRTF: back from IO with a short burst, preempts a longer one",
+    [
+        { at: 0, processTime: [1, 1, 1] },
+        { at: 0, bt: 5 },
+    ],
+    "srtf",
+    { ct: [3, 7] }
 );
 
 // ---- Preemptive ties ----

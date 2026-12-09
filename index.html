@@ -48,11 +48,18 @@
                     </label>
                     <label class="field rr-only">
                         <span>Time quantum</span>
-                        <input type="number" id="tq" min="1" step="1" value="1" />
+                        <input type="number" id="tq" min="1" max="100" step="1" value="1" />
                     </label>
                     <label class="field">
                         <span>Context switch time</span>
-                        <input type="number" id="context-switch" min="0" step="1" value="0" />
+                        <input
+                            type="number"
+                            id="context-switch"
+                            min="0"
+                            max="10"
+                            step="1"
+                            value="0"
+                        />
                     </label>
                 </div>
 
@@ -100,16 +107,22 @@
                             Ties go to the lower process ID, in preemptive mode too: an equal
                             newcomer takes the CPU only if its ID is lower than the running process.
                         </li>
-                        <li>Burst-based algorithms compare the total CPU burst time.</li>
                         <li>
-                            Waiting time is turnaround minus CPU time, so time spent in IO counts as
-                            waiting.
+                            SJF, SRTF, LJF and LRTF compare the next CPU burst, not the total; SRTF
+                            and LRTF use what is left of it. HRRN uses total CPU time.
+                        </li>
+                        <li>
+                            Waiting time is time spent in the ready queue: turnaround minus CPU time
+                            minus IO time.
                         </li>
                         <li>
                             In preemptive mode the next process is chosen before the context switch
                             starts.
                         </li>
-                        <li>No context switch is counted at the very start or end.</li>
+                        <li>
+                            A context switch happens only when a process leaves the CPU and another
+                            one is ready. None at the start, at the end, or into an idle CPU.
+                        </li>
                     </ul>
                 </details>
             </section>

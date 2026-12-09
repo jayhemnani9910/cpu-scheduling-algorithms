@@ -43,19 +43,25 @@ function syncSettings() {
     document.body.classList.toggle("show-rr", algorithm === "rr");
 }
 
-function numberInput(min, value) {
-    return `<input type="number" min="${min}" step="1" value="${value}" />`;
+//limits keep one Calculate to about a second at worst (the RR chart runs one schedule per quantum)
+const MAX_PROCESSES = 20;
+const MAX_CPU_BURSTS = 5;
+const MAX_BURST = 100;
+const MAX_ARRIVAL = 999;
+
+function numberInput(min, max, value) {
+    return `<input type="number" min="${min}" max="${max}" step="1" value="${value}" />`;
 }
 
 function burstHTML(kind) {
-    return `<label class="burst ${kind.toLowerCase()}">${kind}${numberInput(1, 1)}</label>`;
+    return `<label class="burst ${kind.toLowerCase()}">${kind}${numberInput(1, MAX_BURST, 1)}</label>`;
 }
 
 function addProcess() {
     processBody.insertRow().innerHTML = `
         <td class="process-id"></td>
-        <td class="priority-only"><label class="cell-label"><span class="cell-name">Priority</span>${numberInput(1, 1)}</label></td>
-        <td><label class="cell-label"><span class="cell-name">Arrival</span>${numberInput(0, 0)}</label></td>
+        <td class="priority-only"><label class="cell-label"><span class="cell-name">Priority</span>${numberInput(1, 99, 1)}</label></td>
+        <td><label class="cell-label"><span class="cell-name">Arrival</span>${numberInput(0, MAX_ARRIVAL, 0)}</label></td>
         <td><div class="bursts">${burstHTML("CPU")}</div></td>
         <td class="row-actions">
             <button type="button" class="icon" data-action="add-io" title="Add an IO burst and a CPU burst">+ IO</button>
@@ -70,10 +76,12 @@ function refreshRows() {
     let rows = [...processBody.rows];
     rows.forEach((row, i) => {
         row.cells[0].textContent = "P" + (i + 1);
-        row.querySelector('[data-action="remove-io"]').disabled =
-            row.querySelectorAll(".burst").length === 1;
+        let burstCount = row.querySelectorAll(".burst").length;
+        row.querySelector('[data-action="remove-io"]').disabled = burstCount === 1;
+        row.querySelector('[data-action="add-io"]').disabled = burstCount >= 2 * MAX_CPU_BURSTS - 1;
         row.querySelector('[data-action="remove"]').disabled = rows.length === 1;
     });
+    document.getElementById("add-process").disabled = rows.length >= MAX_PROCESSES;
 }
 
 processBody.onclick = (event) => {
@@ -115,7 +123,8 @@ document.getElementById("setup").addEventListener("change", (event) => {
 //bursts run CPU, IO, CPU, ...; each process starts with one CPU burst
 function setProcesses(processes) {
     processBody.innerHTML = "";
-    processes.forEach(({ priority, arrival, bursts }) => {
+    processes.slice(0, MAX_PROCESSES).forEach(({ priority, arrival, bursts }) => {
+        bursts = bursts.slice(0, 2 * MAX_CPU_BURSTS - 1);
         addProcess();
         let row = processBody.rows[processBody.rows.length - 1];
         let burstBox = row.querySelector(".bursts");
@@ -302,7 +311,7 @@ function showSummary(input, output) {
         ["Throughput", round(input.processId.length / lastCompletion, 3) + " / unit"],
     ];
     if (input.contextSwitch > 0) {
-        stats.push(["Context switches", output.contextSwitches - 1]);
+        stats.push(["Context switches", output.contextSwitches]);
     }
     let card = section("Results: " + algoSelect.selectedOptions[0].text);
     card.insertAdjacentHTML(
@@ -602,7 +611,7 @@ function showRoundRobinChart(input) {
         let output = schedule(rrInput, false);
         quanta.push(quantum);
         output.averageTimes.forEach((value, i) => series[i].push(value));
-        series[4].push(Math.max(0, output.contextSwitches - 1));
+        series[4].push(output.contextSwitches);
     }
     let datasets = [...METRICS, ["Context switches", "#990099"]].map(([label, color], i) => ({
         label,
