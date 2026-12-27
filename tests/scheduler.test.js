@@ -450,6 +450,28 @@ runTest(
     { timeQuantum: 1, contextSwitch: 0 }
 );
 
+runTest(
+    "SRTF, CS=1, shorter arrival preempts and pays a switch each way",
+    [
+        { at: 0, bt: 6 },
+        { at: 1, bt: 2 },
+    ],
+    "srtf",
+    {
+        ct: [10, 4],
+        tat: [10, 3],
+        wt: [4, 1],
+        rt: [0, 1],
+        switches: [2],
+        check: (output) => {
+            const schedule = JSON.stringify(output.schedule);
+            const want = "[[1,1],[-2,1],[2,2],[-2,1],[1,5]]";
+            return schedule === want ? null : `schedule ${schedule}, expected ${want}`;
+        },
+    },
+    { contextSwitch: 1 }
+);
+
 // ---- When a context switch happens ----
 console.log("\n── When a context switch happens ──");
 
